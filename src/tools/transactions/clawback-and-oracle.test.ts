@@ -1,42 +1,17 @@
-import { SubmittableTransaction } from 'xrpl'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getXrplClient } from '../../helpers'
+import { describe, expect, it, vi } from 'vitest'
 import * as tools from '../index'
+import { run, useFakeClient } from './test-helpers'
 
 vi.mock('../../helpers', async importOriginal => ({
   ...(await importOriginal<typeof import('../../helpers')>()),
   getXrplClient: vi.fn(),
 }))
 
-const TESTNET = 'wss://s.altnet.rippletest.net:51233/'
-const SEED = 'sEdTM1uX8pu2do5XvTnutH6HsouMaM2'
 const ISSUER = 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh'
 const HOLDER = 'rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe'
 const MPT_ID = '00000001' + 'A'.repeat(40)
 
-type ExecutableTool = { execute: (input: unknown, context: unknown) => Promise<unknown> }
-
-/** A fake testnet client that records the transaction it is asked to submit. */
-const submitted: SubmittableTransaction[] = []
-const fakeClient = {
-  url: TESTNET,
-  autofill: async (tx: unknown) => tx,
-  submitAndWait: async (tx: SubmittableTransaction) => {
-    submitted.push(tx)
-    return { result: { hash: 'HASH', validated: true, meta: { TransactionResult: 'tesSUCCESS' } } }
-  },
-}
-
-/** Runs the tool through its real execute: returns the submitted transaction, or what the tool returned instead. */
-const run = async (toolName: keyof typeof tools, txn: object) => {
-  submitted.length = 0
-  const result = await (tools[toolName] as unknown as ExecutableTool).execute({ network: TESTNET, seed: SEED, txn }, {})
-  return { tx: submitted[0] as unknown as Record<string, unknown> | undefined, result }
-}
-
-beforeEach(() => {
-  vi.mocked(getXrplClient).mockResolvedValue(fakeClient as never)
-})
+useFakeClient()
 
 describe('submitClawback', () => {
   const clawback = (fields: object) => ({ TransactionType: 'Clawback', Account: ISSUER, ...fields })
