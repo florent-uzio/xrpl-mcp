@@ -1,4 +1,4 @@
-import { Batch, BatchFlags, combineBatchSigners, decode, GlobalFlags, signMultiBatch, Wallet } from 'xrpl'
+import { Batch, BatchFlags, combineBatchSigners, decode, GlobalFlags, signMultiBatch, SponsorFlags, Wallet } from 'xrpl'
 import { assertSeedAllowed, autofill, getXrplClient } from '../../../helpers'
 import { useTransactionToolFactory } from '../factory'
 import { xrplBatchSchema } from './batch.types'
@@ -22,9 +22,11 @@ Flags must be exactly ONE mode: tfAllOrNothing 65536 (all succeed or none apply)
 
 Confidential MPT inners (ConfidentialMPTConvert, ConvertBack, Send, Clawback): their ZK proofs and ciphertexts cannot be made here. If any RawTransaction is confidential, first call prepareConfidentialBatch and pass the Batch it returns unchanged (keep every Sequence); a hand-built confidential inner fails.
 
-RawTransactions: inner transactions with their normal fields (currency codes are hex-encoded automatically). tfInnerBatchTxn is added automatically; Fee, signing fields and Sequence are autofilled. Do not set Fee, SigningPubKey, TxnSignature or Signers on inner transactions. Nested Batch is not allowed.
+RawTransactions: inner transactions with their normal fields (currency codes are hex-encoded automatically). tfInnerBatchTxn is added automatically; Fee, signing fields and Sequence are autofilled. Do not set Fee, SigningPubKey, TxnSignature or Signers on inner transactions. Nested Batch is not allowed. LastLedgerSequence is allowed on inner transactions.
 
-Multi-account: inner accounts other than the outer Account must sign. On testnet/devnet pass their seeds in innerSeeds and the BatchSigners are created automatically. On mainnet, sign the whole Batch elsewhere and submit it with submitSignedBlob.
+Sponsored inner transactions (XLS-68): set Sponsor and SponsorFlags on the inner transaction; the SponsorSignature placeholder is added automatically. Only SponsorFlags 2 (spfSponsorReserve) is allowed: spfSponsorFee (1 or 3) is rejected inside a Batch.
+
+Multi-account: inner accounts other than the outer Account must sign, and so must the Sponsor of any sponsored inner transaction (without its signature: temBAD_SIGNER). On testnet/devnet pass their seeds in innerSeeds and the BatchSigners are created automatically. On mainnet, sign the whole Batch elsewhere and submit it with submitSignedBlob.
 
 Errors: temINVALID_FLAG (zero or several modes), temARRAY_EMPTY/temARRAY_TOO_LARGE, temINVALID_INNER_BATCH, tefBAD_AUTH (missing BatchSigners).`,
   buildTransaction: ({ RawTransactions, innerSeeds: _innerSeeds, ...batch }) => {
@@ -33,6 +35,10 @@ Errors: temINVALID_FLAG (zero or several modes), temARRAY_EMPTY/temARRAY_TOO_LAR
       RawTransactions: RawTransactions.map(({ RawTransaction }) => ({
         RawTransaction: {
           ...RawTransaction,
+          // An inner transaction carries the empty SponsorSignature placeholder: the Sponsor signs the Batch instead
+          ...(RawTransaction.Sponsor !== undefined && RawTransaction.SponsorSignature === undefined
+            ? { SponsorSignature: { SigningPubKey: '' } }
+            : {}),
           Flags: ((RawTransaction.Flags as number | undefined) ?? 0) | GlobalFlags.tfInnerBatchTxn,
         },
       })),
@@ -50,6 +56,16 @@ Errors: temINVALID_FLAG (zero or several modes), temARRAY_EMPTY/temARRAY_TOO_LAR
     if (batch.RawTransactions.some(({ RawTransaction }) => RawTransaction.TransactionType === 'Batch')) {
       throw new Error('Nested Batch transactions are not allowed')
     }
+
+    batch.RawTransactions.forEach(({ RawTransaction }, index) => {
+      const sponsorFlags = (RawTransaction as { SponsorFlags?: number }).SponsorFlags ?? 0
+
+      if (sponsorFlags & SponsorFlags.spfSponsorFee) {
+        throw new Error(
+          `RawTransactions[${index}]: spfSponsorFee is not allowed on inner Batch transactions: use SponsorFlags 2 (spfSponsorReserve)`,
+        )
+      }
+    })
   },
   prepareTransaction: async ({ txn, input, network }) => {
     if (input.innerSeeds?.length) assertSeedAllowed(network)
