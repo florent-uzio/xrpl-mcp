@@ -1,6 +1,7 @@
-import { encodeMPTokenMetadata, MPTokenIssuanceCreateFlags, validateMPTokenMetadata } from 'xrpl'
+import { MPTokenIssuanceCreateFlags } from 'xrpl'
 import z from 'zod'
 import { workflowNetworkSchema } from '../helpers'
+import { mptMetadataSchema } from '../tools/transactions/shared/mpt-metadata'
 import { addressSchema, resultShape, txnResultSchema, walletRecordSchema } from './results'
 
 /**
@@ -13,33 +14,6 @@ const mptIssuanceFlagNames = Object.keys(MPTokenIssuanceCreateFlags).filter(k =>
   keyof typeof MPTokenIssuanceCreateFlags,
   ...(keyof typeof MPTokenIssuanceCreateFlags)[],
 ]
-
-/**
- * Token metadata following the XLS-89 standard (explorers and indexers rely on it).
- * Checked with xrpl.js's own validator, so a bad value is rejected before any wallet is funded.
- *
- * @see https://xrpl.org/docs/references/protocol/transactions/types/mptokenissuancecreate#mptokenmetadata-field
- */
-export const mptMetadataSchema = z
-  .object({
-    ticker: z.string().describe('Uppercase letters and digits only, max 6 characters, e.g. "TEST"'),
-    name: z.string().describe('Token name'),
-    desc: z.string().optional().describe('Short description'),
-    icon: z.string().describe('URL of the token icon'),
-    asset_class: z.string().describe('One of: rwa, memes, wrapped, gaming, defi, other'),
-    asset_subclass: z.string().optional().describe('Required when asset_class is rwa, e.g. "treasury"'),
-    issuer_name: z.string().describe('Name of the issuer'),
-    uris: z
-      .array(z.object({ uri: z.string(), category: z.string(), title: z.string() }))
-      .optional()
-      .describe('Related links (category: website, social, docs, other)'),
-    additional_info: z.union([z.string(), z.record(z.string(), z.unknown())]).optional(),
-  })
-  .superRefine((metadata, ctx) => {
-    for (const message of validateMPTokenMetadata(encodeMPTokenMetadata(metadata))) {
-      ctx.addIssue({ code: 'custom', message })
-    }
-  })
 
 /** MPTokenIssuance properties that are set once at creation. */
 const issuanceSchema = z.object({
