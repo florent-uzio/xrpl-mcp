@@ -8,7 +8,7 @@ The MCP server is published to npm from the repo root. Releases are driven by [C
 - **Minor**: new tools, workflows or environment variables.
 - **Major**: removed or renamed tools, changed tool inputs, or a behaviour change that breaks existing Claude Code setups (for example the seed policy or the default records folder).
 
-Changes that do not reach the published bundle (tests, docs, CI) need no changeset.
+Changes that do not reach the published bundle (tests, docs, CI) need no changeset. CI enforces this: a PR that changes non-test files under `src/` fails the `Check for a changeset` step until it adds a `.changeset/*.md` file (`npm run changeset:check` runs the same check locally; the version PR is exempt).
 
 ## Release steps
 

@@ -38,6 +38,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "changeset": "changeset",
+    "changeset:check": "node scripts/check-changeset.mjs",
     "version-packages": "changeset version && npm install --package-lock-only",
     "prepack": "npm run build",
     "prepublishOnly": "node scripts/release-guard.mjs",

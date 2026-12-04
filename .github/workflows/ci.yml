@@ -16,6 +16,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Use Node.js
         uses: actions/setup-node@v4
@@ -36,3 +38,8 @@ jobs:
 
       - name: Build the MCP bundle
         run: npm run build
+
+      # The version PR consumes the changesets, so it has none to add.
+      - name: Check for a changeset
+        if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main'
+        run: npm run changeset:check -- origin/${{ github.base_ref }}
