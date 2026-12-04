@@ -17,7 +17,7 @@ export const xrplBatchFieldsSchema = z.object({
             Account: z.string().describe('Account sending the inner transaction (r-address)'),
           })
           .describe(
-            'Inner transaction with its normal fields. Never include Fee, SigningPubKey, TxnSignature or Signers.',
+            'Inner transaction with its normal fields (Sponsor, SponsorFlags 2 and LastLedgerSequence are allowed). Never include Fee, SigningPubKey, TxnSignature or Signers.',
           ),
       }),
     )
@@ -38,14 +38,14 @@ export const xrplBatchFieldsSchema = z.object({
       }),
     )
     .optional()
-    .describe('Signatures from every inner-transaction account other than the outer Account'),
+    .describe('Signatures from every inner-transaction account (and inner Sponsor) other than the outer Account'),
 
   // Not a protocol field: used by the tool to sign, then removed before submission
   innerSeeds: z
     .array(z.string())
     .optional()
     .describe(
-      'Testnet/devnet only: seeds of the inner-transaction accounts other than the outer Account. The tool signs their BatchSigners automatically.',
+      'Testnet/devnet only: seeds of the inner-transaction accounts other than the outer Account, and of the Sponsor of any sponsored inner transaction. The tool signs their BatchSigners automatically.',
     ),
 })
 
