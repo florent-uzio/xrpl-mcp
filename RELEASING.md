@@ -4,7 +4,7 @@ The MCP server is published to npm from the repo root. Releases are driven by [C
 
 ## Choosing the version (semver)
 
-- **Patch**: bug fixes and dependency changes.
+- **Patch**: bug fixes and bumps of dependencies that reach the bundle (`xrpl`, `@mastra/*`, `zod`, ...). Tooling bumps (`prettier`, `vitest`, `typescript`, `@types/*`, ...) need no changeset; CI does not check dependencies, so judge it in review.
 - **Minor**: new tools, workflows or environment variables.
 - **Major**: removed or renamed tools, changed tool inputs, or a behaviour change that breaks existing Claude Code setups (for example the seed policy or the default records folder).
 
