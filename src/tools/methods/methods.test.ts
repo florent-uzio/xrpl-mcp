@@ -28,6 +28,7 @@ describe('query tools', () => {
     ['getBookOffersTool', { taker_gets: { currency: 'XRP' }, taker_pays: { currency: 'USD', issuer: account } }],
     ['getNftSellOffersTool', { nft_id: 'B'.repeat(64) }],
     ['getNoRippleCheckTool', { account, role: 'gateway' }],
+    ['getAccountSponsoringTool', { account, type: 'state', limit: 10, ledger_index: 'validated' }],
   ])('%s accepts valid input', (name, request) => {
     expect(getTool(name).inputSchema.safeParse({ network, request }).success).toBe(true)
   })
@@ -38,6 +39,8 @@ describe('query tools', () => {
     ['getVaultInfoTool', { vault_id: 'Z'.repeat(64) }],
     ['submitSignedBlobTool', { tx_blob: 'not hex' }],
     ['getNoRippleCheckTool', { account, role: 'admin' }],
+    ['getAccountSponsoringTool', { account: 'not an address' }],
+    ['getAccountSponsoringTool', { account, limit: 1 }],
   ])('%s rejects invalid input', (name, request) => {
     expect(getTool(name).inputSchema.safeParse({ network, request }).success).toBe(false)
   })
