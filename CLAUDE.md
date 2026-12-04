@@ -19,4 +19,5 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - Every tool exported from `src/tools` is exposed by the server (`src/catalog.ts`) under its camelCase `id`, which never changes (`docs/adr/0001`); workflows are exposed as `run_<name>`.
 - Wallet seeds are refused outside test networks. On mainnet, flow records hold addresses and public keys only.
 - Every user-facing change comes with a changeset (`npm run changeset`). See `RELEASING.md`.
+- Transaction tool tests run the real `execute` against a fake client: use `src/tools/transactions/test-helpers.ts` (its header explains the setup, and that invalid input returns a result instead of throwing).
 - Checks before a PR: `npm run format:check && npm run typecheck && npm test`.

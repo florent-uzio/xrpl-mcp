@@ -1,4 +1,4 @@
-import { decodeMPTokenMetadata, encodeMPTokenMetadata, SubmittableTransaction } from 'xrpl'
+import { decodeMPTokenMetadata, encodeMPTokenMetadata } from 'xrpl'
 import { describe, expect, it, vi } from 'vitest'
 import * as tools from '../index'
 import { run, useFakeClient } from './test-helpers'
