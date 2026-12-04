@@ -9,7 +9,7 @@ import {
   Wallet,
 } from 'xrpl'
 import { z } from 'zod'
-import { assertSeedAllowed, autofill, getXrplClient } from '../../../helpers'
+import { assertSeedAllowed, autofill, getXrplClient, networkSchema } from '../../../helpers'
 import { xrplLoanSetSchema } from './loan-set.types'
 
 /** One signing key, or the keys of a signer list (each seed is the seed of a signer's account). */
@@ -92,7 +92,7 @@ On mainnet, use prepareLoanSet: it returns the unsigned LoanSet for each party t
 
 The seeds are secrets: never repeat them.`,
   inputSchema: z.object({
-    network: z.string().describe('Test network websocket URL, e.g. "wss://s.devnet.rippletest.net:51233"'),
+    network: networkSchema.describe('Test network websocket URL, e.g. "wss://s.devnet.rippletest.net:51233"'),
     txn: xrplLoanSetSchema.describe('LoanSet terms, with Account and Counterparty set'),
     seed: z.string().optional().describe('SECRET: seed of Account, testnet/devnet only. Or use signerSeeds'),
     signerSeeds: z
