@@ -1,5 +1,6 @@
 import { encodeMPTokenMetadata, validateMPTokenMetadata } from 'xrpl'
 import { z } from 'zod'
+import { isObject } from '../../../helpers'
 
 /**
  * Token metadata following the XLS-89 standard (explorers and indexers rely on it).
@@ -34,7 +35,7 @@ export const mptMetadataInputSchema = z.union([z.string(), mptMetadataSchema])
 
 /** Hex strings pass through unchanged; XLS-89 objects are validated (including the 1-1024 byte limit) and encoded to hex. */
 export const encodeMetadataInput = (metadata: z.infer<typeof mptMetadataInputSchema> | undefined) => {
-  if (typeof metadata !== 'object') return metadata
+  if (!isObject(metadata)) return metadata
 
   const hex = encodeMPTokenMetadata(metadata)
   const problems = validateMPTokenMetadata(hex)

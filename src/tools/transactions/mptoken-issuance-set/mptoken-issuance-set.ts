@@ -1,4 +1,5 @@
 import { MPTokenIssuanceSet } from 'xrpl'
+import { isUndefined } from '../../../helpers'
 import { useTransactionToolFactory } from '../factory'
 import { encodeMetadataInput } from '../shared'
 import { xrplMPTokenIssuanceSetSchema } from './mptoken-issuance-set.types'
@@ -11,7 +12,7 @@ export const submitMPTokenIssuanceSetTool = createTransactionTool<MPTokenIssuanc
   buildTransaction: ({ MPTokenMetadata, ...txn }) =>
     ({
       ...txn,
-      ...(MPTokenMetadata !== undefined && { MPTokenMetadata: encodeMetadataInput(MPTokenMetadata) }),
+      ...(!isUndefined(MPTokenMetadata) && { MPTokenMetadata: encodeMetadataInput(MPTokenMetadata) }),
     }) as MPTokenIssuanceSet,
   toolId: 'submitMPTokenIssuanceSet',
   description: `Submit an MPTokenIssuanceSet transaction (issuer only) to lock/unlock balances or update an issuance. MPTokenMetadata takes an XLS-89 JSON object (encoded to hex for you) or a hex string.
