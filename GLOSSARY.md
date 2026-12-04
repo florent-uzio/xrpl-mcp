@@ -23,3 +23,7 @@ _Avoid_: sandbox, non-mainnet
 **Flow record**:
 A saved summary of what a workflow run or a manual session created on a network: addresses, token and ledger entry IDs, transaction hashes, and on a test network the seeds needed to use the wallets again. Workflow results point to their flow record instead of carrying seeds.
 _Avoid_: run log, wallet store
+
+**Sponsor**:
+An account that pays the fee and/or the reserve of another account's transaction (XLS-68). It is named in the transaction's `Sponsor` field, with `SponsorFlags` saying what it covers, and it signs too (`SponsorSignature`).
+_Avoid_: payer, fee payer, delegate (a Delegate acts for Account; a Sponsor only pays)

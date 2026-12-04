@@ -25,9 +25,19 @@ export type SubmitResult<T extends SubmittableTransaction = SubmittableTransacti
 const withTicketSequence = <T extends SubmittableTransaction>(tx: T): T =>
   tx.TicketSequence !== undefined && tx.Sequence === undefined ? { ...tx, Sequence: 0 } : tx
 
-/** Fills Fee, Sequence and LastLedgerSequence without signing. `signersCount` adds the fee of multi-signers. */
-export const autofill = <T extends SubmittableTransaction>(client: LedgerClient, tx: T, signersCount?: number) =>
-  client.autofill(withTicketSequence(tx), signersCount)
+/**
+ * Fills Fee, Sequence and LastLedgerSequence without signing. `signersCount` adds the fee of multi-signers,
+ * `sponsorSignersCount` the fee of a multi-signing Sponsor.
+ */
+export const autofill = <T extends SubmittableTransaction>(
+  client: LedgerClient,
+  tx: T,
+  signersCount?: number,
+  sponsorSignersCount?: number,
+) =>
+  sponsorSignersCount === undefined
+    ? client.autofill(withTicketSequence(tx), signersCount)
+    : client.autofill(withTicketSequence(tx), signersCount, sponsorSignersCount)
 
 /**
  * Submits a transaction and waits for its validated result. Never throws because of a tec result:

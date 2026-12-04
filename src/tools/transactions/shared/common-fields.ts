@@ -36,6 +36,18 @@ export const xrplSignersSchema = z
   )
   .describe('Multi-signature entries authorizing this transaction (up to 32)')
 
+// SponsorSignature: the sponsor's single signature, its multi-signature (Signers), or the empty-key placeholder
+export const xrplSponsorSignatureSchema = z
+  .union([
+    z.object({
+      SigningPubKey: z.string().describe('Hex public key of the sponsor'),
+      TxnSignature: z.string().describe('Hex signature of the sponsor'),
+    }),
+    z.object({ Signers: xrplSignersSchema.describe('Multi-signature entries when the sponsor has a signer list') }),
+    z.object({ SigningPubKey: z.literal('').describe('Empty placeholder, before the sponsor signs') }),
+  ])
+  .describe("The sponsor's signature (XLS-68). Added by signAsSponsor: do not set it by hand")
+
 export const xrplCommonFieldsSchema = z.object({
   // Required (by protocol) but often auto-filled by server if using submitAndWait with autofill
   Account: xrplAddressSchema.describe('The account that initiated the transaction (r-address)'),
@@ -53,6 +65,19 @@ export const xrplCommonFieldsSchema = z.object({
     .optional()
     .describe('Hash requiring the previous transaction of the sending account to match'),
   Delegate: xrplAddressSchema.optional().describe('Delegate account sending the transaction on behalf of Account'),
+  Sponsor: xrplAddressSchema
+    .optional()
+    .describe(
+      'Sponsor account (XLS-68) that pays the fee and/or the reserve of this transaction instead of Account. The sponsor must sign too (SponsorSignature): use signAsSponsor or prepareSponsored',
+    ),
+  SponsorFlags: z
+    .number()
+    .int()
+    .min(1)
+    .max(3)
+    .optional()
+    .describe('Required with Sponsor: 1 (spfSponsorFee) sponsors the fee, 2 (spfSponsorReserve) the reserve, 3 both'),
+  SponsorSignature: xrplSponsorSignatureSchema.optional(),
   SourceTag: z.number().optional().describe('Arbitrary integer used to identify a payment reason or sender'),
   TicketSequence: z
     .number()
