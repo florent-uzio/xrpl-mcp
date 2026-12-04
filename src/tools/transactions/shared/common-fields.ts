@@ -44,7 +44,7 @@ export const xrplSponsorSignatureSchema = z
       TxnSignature: z.string().describe('Hex signature of the sponsor'),
     }),
     z.object({ Signers: xrplSignersSchema.describe('Multi-signature entries when the sponsor has a signer list') }),
-    z.object({ SigningPubKey: z.literal('').describe('Empty placeholder, before the sponsor signs') }),
+    z.object({ SigningPubKey: z.literal('').describe('Empty placeholder: only valid on inner Batch transactions') }),
   ])
   .describe("The sponsor's signature (XLS-68). Added by signAsSponsor: do not set it by hand")
 

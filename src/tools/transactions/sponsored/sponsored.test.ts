@@ -67,6 +67,16 @@ describe('signAsSponsorTool', () => {
   })
 })
 
+describe('xrpl validation', () => {
+  it('rejects reserve sponsorship on an OfferCancel (creates no ledger object), before any network call', async () => {
+    const spy = vi.fn()
+    const noNetwork = { autofill: spy, getLedgerIndex: spy } as unknown as Client
+    const bad = { ...txn, TransactionType: 'OfferCancel', OfferSequence: 1, SponsorFlags: 2 }
+    await expect(prepareSponsored(noNetwork, { txn: bad })).rejects.toThrow()
+    expect(spy).not.toHaveBeenCalled()
+  })
+})
+
 describe('prepareSponsored', () => {
   it('returns the unsigned transaction with an expiry and no signature', async () => {
     const prepared = await prepareSponsored(client, { txn })

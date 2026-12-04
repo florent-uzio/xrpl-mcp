@@ -1,4 +1,4 @@
-import { SubmittableTransaction } from 'xrpl'
+import { SubmittableTransaction, validate } from 'xrpl'
 import { z } from 'zod'
 import { xrplAddressSchema } from '../../../helpers'
 
@@ -30,6 +30,10 @@ export const assertSponsorable = (txn: XrplSponsoredTxn) => {
   if ('SponsorSignature' in txn && txn.SponsorSignature !== undefined) {
     throw new Error('SponsorSignature must not be set: the sponsor adds it after Account signs')
   }
+  validateSponsored(txn)
 }
+
+/** xrpl.js's own validation (flags per transaction type, Delegate and Batch rules), run before any network call. */
+export const validateSponsored = (txn: XrplSponsoredTxn) => validate(txn as unknown as Record<string, unknown>)
 
 export const asTransaction = (txn: XrplSponsoredTxn) => txn as unknown as SubmittableTransaction
