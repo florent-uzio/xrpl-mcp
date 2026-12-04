@@ -7,7 +7,7 @@ export const getAccountSponsoringTool = defineMethodTool({
   command: 'account_sponsoring',
   description: `List the ledger objects whose reserve an account sponsors (XLS-68 Sponsorship). Same filters and paging as getAccountObjects.
 
-Requires the Sponsor amendment to be enabled on the network: check it with getFeature before calling, and use a test network or devnet that has it. Without the amendment the call returns an error or no objects.`,
+Requires the Sponsor amendment to be enabled on the network: check it with getFeature before calling. For now it is enabled on devnet only, not on testnet or mainnet. Without the amendment the call returns an error or no objects.`,
   request: z.object({
     account: xrplAddressSchema.describe('Sponsor account address'),
     type: z
