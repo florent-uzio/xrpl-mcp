@@ -1,5 +1,19 @@
 # @florent-uzio/xrpl-mcp
 
+## 2.2.0
+
+### Minor Changes
+
+- f7d43b7: `submitBatch` supports sponsored inner transactions (XLS-68): set `Sponsor` and `SponsorFlags` 2 on an inner transaction, add the Sponsor's seed to `innerSeeds` (test networks) and it signs the Batch. The `SponsorSignature` placeholder is added automatically, and `spfSponsorFee` is refused on inner transactions. `LastLedgerSequence` is documented as allowed on inner transactions.
+- de74028: Add the `getAccountSponsoring` tool (`account_sponsoring`), which lists the ledger objects whose reserve an account sponsors (XLS-68 Sponsorship). It needs the Sponsor amendment, which is enabled on devnet only for now.
+- d162d6d: `submitMPTokenIssuanceCreate` and `submitMPTokenIssuanceSet` now accept `MPTokenMetadata` as an XLS-89 JSON object (encoded to hex and validated, 1-1024 bytes) as well as a hex string, which is passed through unchanged. Add the read-only `decodeMPTokenMetadata` tool (hex in, JSON out, no network).
+- f123e17: `signLoanSet` accepts `signerSeeds` (instead of `seed`) to multisign as a LoanSet Account that has a signer list, and `counterpartySignerSeeds` (instead of `counterpartySeed`) for a multisigning Counterparty, so a loan broker with a signer list can originate a loan. `prepareLoanSet` now describes how a multisigned Account signs.
+- d27f6dc: Sponsored transactions (XLS-68): every `submit*` transaction now accepts `Sponsor`, `SponsorFlags` and `SponsorSignature`. New `signAsSponsor` (testnet/devnet only) signs a transaction as both the account and its sponsor and returns a blob for `submitSignedBlob`; new `prepareSponsored` returns the unsigned transaction for each party to sign outside the server, on any network.
+
+### Patch Changes
+
+- c3f98c6: Upgrade xrpl.js to 5.4.0. A Payment `InvoiceID` and the `nft_id` and `vault_id` of the NFT and vault info tools are now checked as 64-character hex before reaching the network.
+
 ## 2.1.0
 
 ### Minor Changes
