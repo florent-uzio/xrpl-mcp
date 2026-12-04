@@ -59,7 +59,9 @@ describe('submitBatch with sponsored inner transactions', () => {
   it('adds the SponsorSignature placeholder to a sponsored inner transaction', async () => {
     const { tx } = await run(
       'submitBatchTool',
-      batch([payment({ Sponsor: sponsor.classicAddress, SponsorFlags: SponsorFlags.spfSponsorReserve }), payment()]),
+      batch([payment({ Sponsor: sponsor.classicAddress, SponsorFlags: SponsorFlags.spfSponsorReserve }), payment()], {
+        innerSeeds: [sponsor.seed],
+      }),
     )
     const inner = (tx!.RawTransactions as { RawTransaction: Record<string, unknown> }[])[0].RawTransaction
     expect(inner.SponsorSignature).toEqual({ SigningPubKey: '' })
@@ -89,6 +91,28 @@ describe('submitBatch with sponsored inner transactions', () => {
     )
     const signers = (tx!.BatchSigners as { BatchSigner: { Account: string } }[]).map(s => s.BatchSigner.Account)
     expect(signers.sort()).toEqual([other.classicAddress, sponsor.classicAddress].sort())
+  })
+
+  it('rejects a Batch whose inner Sponsor has no seed and no BatchSigner', async () => {
+    await expect(
+      run(
+        'submitBatchTool',
+        batch([payment({ Sponsor: sponsor.classicAddress, SponsorFlags: SponsorFlags.spfSponsorReserve }), payment()]),
+      ),
+    ).rejects.toThrow(sponsor.classicAddress)
+  })
+
+  it('accepts an inner Sponsor that is already a BatchSigner', async () => {
+    const signer = {
+      BatchSigner: { Account: sponsor.classicAddress, SigningPubKey: sponsor.publicKey, TxnSignature: 'AA' },
+    }
+    const { tx } = await run(
+      'submitBatchTool',
+      batch([payment({ Sponsor: sponsor.classicAddress, SponsorFlags: SponsorFlags.spfSponsorReserve }), payment()], {
+        BatchSigners: [signer],
+      }),
+    )
+    expect(tx).toBeDefined()
   })
 
   it('rejects spfSponsorFee on an inner transaction', async () => {

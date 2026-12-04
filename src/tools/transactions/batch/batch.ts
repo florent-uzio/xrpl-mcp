@@ -73,6 +73,24 @@ Errors: temINVALID_FLAG (zero or several modes), temARRAY_EMPTY/temARRAY_TOO_LAR
     const innerWallets = (input.innerSeeds ?? []).map(seed => Wallet.fromSeed(seed))
     const signers = innerWallets.filter(wallet => wallet.classicAddress !== txn.Account)
 
+    // Without the Sponsor's signature rippled returns temBAD_SIGNER: fail here with a clear message instead
+    const signedAccounts = new Set([
+      ...innerWallets.map(wallet => wallet.classicAddress),
+      ...(txn.BatchSigners ?? []).map(({ BatchSigner }) => BatchSigner.Account),
+    ])
+    const missing = new Set(
+      txn.RawTransactions.map(({ RawTransaction }) => (RawTransaction as { Sponsor?: string }).Sponsor).filter(
+        (sponsor): sponsor is string =>
+          sponsor !== undefined && sponsor !== txn.Account && !signedAccounts.has(sponsor),
+      ),
+    )
+
+    if (missing.size > 0) {
+      throw new Error(
+        `The Sponsor of an inner transaction must sign the Batch (temBAD_SIGNER otherwise): add its seed to innerSeeds or its BatchSigners entry for ${[...missing].join(', ')}`,
+      )
+    }
+
     if (signers.length === 0) {
       return txn
     }
