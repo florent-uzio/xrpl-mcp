@@ -1,9 +1,10 @@
 import { z } from 'zod'
 import { ledgerSpecifierShape, paginationMarkerSchema } from '../../../../helpers'
+import { xrplHash256Schema } from '../../../transactions/shared'
 import { defineMethodTool } from '../../shared'
 
 const nftOffersRequest = z.object({
-  nft_id: z.string().length(64).describe('NFTokenID (64 hex characters)'),
+  nft_id: xrplHash256Schema.describe('NFTokenID (64 hex characters)'),
   ...ledgerSpecifierShape,
   limit: z.number().int().min(50).max(500).optional().describe('Max offers per page (50-500, default 250)'),
   marker: paginationMarkerSchema,

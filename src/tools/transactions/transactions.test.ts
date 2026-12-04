@@ -18,6 +18,16 @@ describe('transaction tools', () => {
     ids.forEach(id => expect(id).toMatch(/^submit[A-Z][A-Za-z]+$/))
   })
 
+  it('rejects a Payment InvoiceID that is not 64 hex characters', () => {
+    const payment = tools.submitPaymentTool as unknown as (typeof submitTools)[number][1]
+    const txn = { Account: account, TransactionType: 'Payment', Destination: account, Amount: '1' }
+    const parse = (InvoiceID: string) => payment.inputSchema.safeParse({ ...base, txn: { ...txn, InvoiceID } }).success
+
+    expect(parse('A'.repeat(64))).toBe(true)
+    expect(parse('Z'.repeat(64))).toBe(false)
+    expect(parse('AB')).toBe(false)
+  })
+
   it('rejects empty input for every tool', () => {
     submitTools.forEach(([name, tool]) => expect(tool.inputSchema.safeParse({}).success, name).toBe(false))
   })

@@ -21,5 +21,7 @@ Flag: tfLoanOverpayment (65536) allows overpayments.
 
 For closed-ended vaults, loans can only be created in the investment phase and the last payment must be at least 60 seconds before RedemptionDate.
 
-Errors: tecINSUFFICIENT_FUNDS (vault lacks funds or broker cover is too low), tecLIMIT_EXCEEDED (DebtMaximum or AssetsMaximum), tecNO_PERMISSION, tecTOO_SOON, tecEXPIRED, tecPRECISION_LOSS, tecKILLED, temBAD_SIGNER (missing CounterpartySignature), tecNO_ENTRY.`,
+Errors: tecINSUFFICIENT_FUNDS (vault lacks funds or broker cover is too low), tecLIMIT_EXCEEDED (DebtMaximum or AssetsMaximum), tecNO_PERMISSION, tecTOO_SOON, tecEXPIRED, tecPRECISION_LOSS, tecKILLED, temBAD_SIGNER (missing CounterpartySignature), tecNO_ENTRY.
+
+A LoanSet submitted without the counterparty's signature is rejected before it is sent, with an error naming CounterpartySignature: sign it with signLoanSet or prepareLoanSet, then use submitSignedBlob.`,
 })
