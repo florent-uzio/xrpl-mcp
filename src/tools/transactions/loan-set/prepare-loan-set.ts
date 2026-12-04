@@ -49,7 +49,7 @@ Output: the unsigned LoanSet with Fee, Sequence and LastLedgerSequence set. Keep
 
 If Account sends any other transaction in between, the Sequence is used up and the LoanSet fails (tefPAST_SEQ). Use a Ticket (TicketSequence) to avoid this.
 
-The Fee covers the counterparty's signer list. If Account itself multi-signs, the Fee is too low.`,
+The Fee covers the counterparty's signer list. If Account itself multi-signs (it has a signer list), the Fee is too low: add one base fee per Account signer to Fee before anyone signs. Then each Account signer signs with wallet.sign(txn, true), the signatures are merged with multisign([...blobs]), and the counterparty signs the merged blob. A multisigning counterparty uses signLoanSetByCounterparty(wallet, tx_blob, { multisign: true }) per signer, merged with combineLoanSetCounterpartySigners([...blobs]).`,
   inputSchema: z.object({
     network: networkSchema,
     txn: xrplLoanSetSchema.describe('LoanSet terms, with Account and Counterparty set'),
