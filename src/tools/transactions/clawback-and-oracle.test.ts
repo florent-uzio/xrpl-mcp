@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest'
-import * as tools from '../index'
 import { run, useFakeClient } from './test-helpers'
 
 vi.mock('../../helpers', async importOriginal => ({
@@ -56,7 +55,7 @@ describe('submitOracleSet', () => {
     PriceDataSeries: [{ PriceData: { BaseAsset: 'XRP', QuoteAsset: 'USD', AssetPrice, Scale: 2 } }],
   })
   const priceOf = (tx: Record<string, unknown> | undefined) =>
-    (tx?.PriceDataSeries as { PriceData: { AssetPrice: unknown } }[])[0].PriceData.AssetPrice
+    ((tx?.PriceDataSeries ?? []) as { PriceData: { AssetPrice: unknown } }[])[0]?.PriceData.AssetPrice
 
   it('reads a string AssetPrice as decimal, not hex', async () => {
     const { tx } = await run('submitOracleSetTool', oracleSet('740'))
