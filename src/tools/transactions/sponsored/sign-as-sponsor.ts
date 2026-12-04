@@ -1,7 +1,7 @@
 import { createTool } from '@mastra/core/tools'
 import { Client, hashes, signAsSponsor, Wallet } from 'xrpl'
 import { z } from 'zod'
-import { assertSeedAllowed, autofill, getXrplClient } from '../../../helpers'
+import { assertSeedAllowed, autofill, getXrplClient, networkSchema } from '../../../helpers'
 import { encodeCurrencyCodesDeep } from '../shared/asset'
 import { asTransaction, assertSponsorable, xrplSponsoredTxnSchema } from './sponsored.types'
 
@@ -48,7 +48,7 @@ On mainnet, use prepareSponsored: each party signs outside this server.
 
 The seeds are secrets: never repeat them.`,
   inputSchema: z.object({
-    network: z.string().describe('Test network websocket URL, e.g. "wss://s.devnet.rippletest.net:51233"'),
+    network: networkSchema.describe('Test network websocket URL, e.g. "wss://s.devnet.rippletest.net:51233"'),
     txn: xrplSponsoredTxnSchema,
     seed: z.string().describe('SECRET: seed of Account, testnet/devnet only'),
     sponsorSeed: z.string().describe('SECRET: seed of Sponsor, testnet/devnet only'),
