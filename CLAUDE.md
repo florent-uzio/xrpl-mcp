@@ -21,4 +21,4 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 - Every user-facing change comes with a changeset (`npm run changeset`). See `RELEASING.md`.
 - A transaction tool lives in `src/tools/transactions/<kebab-name>/` (`<name>.ts`, `<name>.types.ts`, `index.ts`), is exported from `src/tools/transactions/index.ts`, and reuses `shared/` schemas. Map or validate the input with the factory's `buildTransaction` and `validateTransaction` options.
 - Transaction tool tests run the real `execute` against a fake client: use `src/tools/transactions/test-helpers.ts` (its header explains the setup, and that invalid input returns a result instead of throwing).
-- Checks before a PR: `npm run format:check && npm run typecheck && npm test`.
+- Checks before a PR: `npm run format:check && npm run lint && npm run typecheck && npm test`.
