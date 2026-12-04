@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { xrplAddressSchema } from '../../../helpers'
-import { xrplHash256Schema } from '../shared'
+import { mptMetadataInputSchema, xrplHash256Schema } from '../shared'
 import { xrplCommonFieldsSchema } from '../shared/common-fields'
 
 /**
@@ -10,7 +10,11 @@ import { xrplCommonFieldsSchema } from '../shared/common-fields'
 export const xrplMPTokenIssuanceSetFieldsSchema = z.object({
   MPTokenIssuanceID: z.string().describe('Hex ID of the MPT issuance to update'),
   Holder: xrplAddressSchema.optional().describe('Apply to this holder only; omit for all holders. Lock/unlock only'),
-  MPTokenMetadata: z.string().optional().describe('Hex; replaces metadata, empty removes it. DynamicMPT'),
+  MPTokenMetadata: mptMetadataInputSchema
+    .optional()
+    .describe(
+      'Replaces metadata: XLS-89 JSON object (encoded to hex for you) or a hex string; empty string removes it. DynamicMPT',
+    ),
   TransferFee: z.number().int().min(0).max(50000).optional().describe('New fee, 0 removes it. DynamicMPT'),
   DomainID: xrplHash256Schema.optional().describe('Permissioned domain ID. Needs RequireAuth. Not with Holder'),
   ImmutableFlags: z.number().optional().describe('Sum of tif* values to make permanent. DynamicMPT'),
