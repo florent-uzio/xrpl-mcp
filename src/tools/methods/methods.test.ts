@@ -34,6 +34,8 @@ describe('query tools', () => {
 
   it.each([
     ['getTxTool', { transaction: 'short' }],
+    ['getNftSellOffersTool', { nft_id: 'Z'.repeat(64) }],
+    ['getVaultInfoTool', { vault_id: 'Z'.repeat(64) }],
     ['submitSignedBlobTool', { tx_blob: 'not hex' }],
     ['getNoRippleCheckTool', { account, role: 'admin' }],
   ])('%s rejects invalid input', (name, request) => {

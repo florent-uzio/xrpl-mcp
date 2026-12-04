@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { xrplAddressSchema, xrplDecimalValueSchema } from '../../../helpers'
 import { xrplCommonFieldsSchema } from '../shared/common-fields'
+import { xrplHash256Schema } from '../shared/transaction-fields'
 
 // XRPL Payment Transaction Fields schema
 // Reference: https://xrpl.org/docs/references/protocol/transactions/types/payment
@@ -60,7 +61,7 @@ export const xrplPaymentFieldsSchema = z.object({
 
   DomainID: z.string().optional().describe('Permissioned domain ID for cross-currency payments'),
 
-  InvoiceID: z.string().optional().describe('Arbitrary 256-bit hex value identifying this payment'),
+  InvoiceID: xrplHash256Schema.optional().describe('Arbitrary 256-bit hex value identifying this payment'),
 
   Paths: xrplPathSetSchema.optional().describe('Payment paths (omit for direct/XRP payments)'),
 

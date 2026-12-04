@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { ledgerSpecifierShape, paginationMarkerSchema, xrplAddressSchema } from '../../../../helpers'
+import { xrplHash256Schema } from '../../../transactions/shared'
 import { defineMethodTool } from '../../shared'
 
 export const getNftInfoTool = defineMethodTool({
@@ -7,7 +8,7 @@ export const getNftInfoTool = defineMethodTool({
   command: 'nft_info',
   description: `Get an NFT's details: owner, issuer, URI, flags, taxon, serial and whether it is burned. Clio servers only (e.g. wss://clio.altnet.rippletest.net:51233/, wss://honeycluster.io/); rippled does not support it.`,
   request: z.object({
-    nft_id: z.string().length(64).describe('NFTokenID (64 hex characters)'),
+    nft_id: xrplHash256Schema.describe('NFTokenID (64 hex characters)'),
     ...ledgerSpecifierShape,
   }),
   result: {
@@ -28,7 +29,7 @@ export const getNftHistoryTool = defineMethodTool({
   command: 'nft_history',
   description: `Get the transactions that affected an NFT (mint, transfers, offers, burn). Clio servers only.`,
   request: z.object({
-    nft_id: z.string().length(64).describe('NFTokenID (64 hex characters)'),
+    nft_id: xrplHash256Schema.describe('NFTokenID (64 hex characters)'),
     ledger_index_min: z.number().int().optional().describe('Earliest ledger to search'),
     ledger_index_max: z.number().int().optional().describe('Latest ledger to search'),
     binary: z.boolean().optional().describe('Return hex instead of JSON'),
