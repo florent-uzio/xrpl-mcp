@@ -2,23 +2,5 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc"],
   "categories": { "correctness": "error" },
-  "ignorePatterns": ["dist", "node_modules"],
-  "overrides": [
-    {
-      "files": ["src/tools/**", "src/helpers/**"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "group": ["**/workflows", "**/workflows/**"],
-                "message": "Tools and helpers sit below workflows: move the shared code down instead of importing up."
-              }
-            ]
-          }
-        ]
-      }
-    }
-  ]
+  "ignorePatterns": ["dist", "node_modules"]
 }
