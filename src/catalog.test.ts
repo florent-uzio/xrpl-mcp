@@ -61,6 +61,12 @@ describe('catalog', () => {
   })
 
   it('names each workflow once, in kebab case', () => {
-    expect(Object.keys(workflows)).toEqual(['iou-issuance', 'mpt-issuance', 'confidential-mpt', 'lending-setup'])
+    expect(Object.keys(workflows)).toEqual([
+      'iou-issuance',
+      'mpt-issuance',
+      'confidential-mpt',
+      'lending-setup',
+      'rlusd-testnet-setup',
+    ])
   })
 })

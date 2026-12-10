@@ -1,6 +1,12 @@
 import { Tool } from '@mastra/core/tools'
 import * as toolsBarrel from './tools'
-import { confidentialMptWorkflow, iouIssuanceWorkflow, lendingSetupWorkflow, mptIssuanceWorkflow } from './workflows'
+import {
+  confidentialMptWorkflow,
+  iouIssuanceWorkflow,
+  lendingSetupWorkflow,
+  mptIssuanceWorkflow,
+  rlusdTestnetSetupWorkflow,
+} from './workflows'
 
 /**
  * The single list of tools and workflows the MCP server exposes.
@@ -20,4 +26,5 @@ export const workflows = {
   'mpt-issuance': mptIssuanceWorkflow,
   'confidential-mpt': confidentialMptWorkflow,
   'lending-setup': lendingSetupWorkflow,
+  'rlusd-testnet-setup': rlusdTestnetSetupWorkflow,
 }
