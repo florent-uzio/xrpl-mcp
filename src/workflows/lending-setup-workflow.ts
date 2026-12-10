@@ -30,7 +30,7 @@ const createWallets = createStep({
   inputSchema: lendingSetupWorkflowSchema,
   outputSchema: walletsSchema,
   execute: async ({ inputData }) => {
-    const { network, issuance } = inputData
+    const { network, issuance, fundingAmount } = inputData
 
     return attempt('create wallets', async () => {
       // Before any connection: the seed of an existing issuer must only go to a test network
@@ -38,11 +38,11 @@ const createWallets = createStep({
       const client = await getXrplClient(network)
 
       if (issuance.source === 'create') {
-        const [issuer, vaultOwner, depositor, borrower] = await fundWallets(client, 4)
+        const [issuer, vaultOwner, depositor, borrower] = await fundWallets(client, 4, fundingAmount)
         return { ...inputData, issuer, vaultOwner, depositor, borrower }
       }
 
-      const [vaultOwner, depositor, borrower] = await fundWallets(client, 3)
+      const [vaultOwner, depositor, borrower] = await fundWallets(client, 3, fundingAmount)
       return {
         ...inputData,
         issuer: toWalletRecord(Wallet.fromSeed(issuance.issuerSeed)),

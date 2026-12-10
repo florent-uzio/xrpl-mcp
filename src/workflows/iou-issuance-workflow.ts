@@ -17,10 +17,10 @@ const createWallets = createStep({
   inputSchema: iouIssuanceWorkflowSchema,
   outputSchema: walletsSchema,
   execute: async ({ inputData }) => {
-    const { network, holders: numHolders } = inputData
+    const { network, holders: numHolders, fundingAmount } = inputData
 
     return attempt('create wallets', async () => {
-      const [issuer, ...holders] = await fundWallets(await getXrplClient(network), numHolders + 1)
+      const [issuer, ...holders] = await fundWallets(await getXrplClient(network), numHolders + 1, fundingAmount)
 
       return { ...inputData, issuer, holders }
     })

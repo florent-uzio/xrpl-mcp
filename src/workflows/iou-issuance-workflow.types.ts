@@ -1,7 +1,7 @@
 import { AccountSetAsfFlags } from 'xrpl'
 import z from 'zod'
 import { workflowNetworkSchema } from '../helpers'
-import { addressSchema, resultShape, txnResultSchema, walletRecordSchema } from './results'
+import { addressSchema, fundingAmountSchema, resultShape, txnResultSchema, walletRecordSchema } from './results'
 
 /**
  * Flag names (e.g. "asfDefaultRipple") from xrpl's AccountSetAsfFlags enum.
@@ -51,6 +51,7 @@ export const iouIssuanceWorkflowSchema = z.object({
   network: workflowNetworkSchema(['testnet', 'devnet'], 'Network to use for the workflow'),
   trustline: trustlineSchema.describe('Trust line settings for the token'),
   issuerSettings: issuerSettingsSchema.describe('Settings for the issuer account'),
+  fundingAmount: fundingAmountSchema,
   holders: z.number().int().positive().describe('Number of holder wallets to create'),
   mintAmount: z.string().describe('Amount of tokens to mint for each holder'),
 })

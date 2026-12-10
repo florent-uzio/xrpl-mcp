@@ -2,7 +2,7 @@ import { MPTokenIssuanceCreateFlags } from 'xrpl'
 import z from 'zod'
 import { mptMetadataSchema } from '../tools/transactions/shared/mpt-metadata'
 import { workflowNetworkSchema } from '../helpers'
-import { addressSchema, resultShape, txnResultSchema, walletRecordSchema } from './results'
+import { addressSchema, fundingAmountSchema, resultShape, txnResultSchema, walletRecordSchema } from './results'
 
 /**
  * The ConfidentialTransfer amendment is only available on devnet for now.
@@ -71,6 +71,7 @@ const confidentialMptBaseSchema = z.object({
     .describe(
       'Register an auditor encryption key on the issuance, so every confidential amount is also encrypted for the auditor. A new keypair is generated and its seed returned',
     ),
+  fundingAmount: fundingAmountSchema,
   holder: accountSchema.describe('The holder account: generate a new one or use an existing one by seed'),
   convertAmount: amountSchema.describe(
     'Amount the holder converts from its public to its confidential balance (smallest unit, integer string). Minted to the holder first if it holds less',

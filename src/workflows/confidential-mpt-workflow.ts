@@ -74,14 +74,16 @@ const setupWallets = createStep({
   inputSchema: confidentialMptWorkflowSchema,
   outputSchema: confidentialStateSchema.omit({ mptIssuanceId: true, txnResults: true }),
   execute: async ({ inputData }) => {
-    const { network, issuer, holder, send } = inputData
+    const { network, issuer, holder, send, fundingAmount } = inputData
 
     return attempt('set up wallets', async () => {
       if ([issuer, holder, send?.destination].some(account => account?.source === 'seed')) assertSeedAllowed(network)
 
       const client = await getXrplClient(network)
       const loadOrFund = async (account: Account) =>
-        account.source === 'seed' ? toWalletRecord(Wallet.fromSeed(account.seed)) : (await fundWallets(client, 1))[0]
+        account.source === 'seed'
+          ? toWalletRecord(Wallet.fromSeed(account.seed))
+          : (await fundWallets(client, 1, fundingAmount))[0]
 
       const [issuerWallet, holderWallet, destinationWallet] = await Promise.all([
         loadOrFund(issuer),

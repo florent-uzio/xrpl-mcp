@@ -39,6 +39,8 @@ export const createdEntryId = (response: TxResponse, type: string): string => {
   throw new Error(`No ${type} created by ${response.result.hash}`)
 }
 
-/** Funds `count` new wallets from the faucet, in parallel. */
-export const fundWallets = async (client: Client, count: number): Promise<WalletRecord[]> =>
-  Promise.all(Array.from({ length: count }, async () => toWalletRecord((await client.fundWallet()).wallet)))
+/** Funds `count` new wallets from the faucet, in parallel, with `amount` XRP each (the faucet default when omitted). */
+export const fundWallets = async (client: Client, count: number, amount?: string): Promise<WalletRecord[]> =>
+  Promise.all(
+    Array.from({ length: count }, async () => toWalletRecord((await client.fundWallet(null, { amount })).wallet)),
+  )
