@@ -1,5 +1,22 @@
 # @florent-uzio/xrpl-mcp
 
+## 3.0.0
+
+### Major Changes
+
+- 3bb3b8d: Transaction tools now load by toolset, so the tool list at startup is about 80% smaller (~44k tokens instead of ~219k). The core tools stay listed: every read, conversions, wallets, flow records, workflows, `submitPayment`, `submitTrustSet` and `submitSignedBlob`. The model loads the others with the new `enableToolsets` tool (`account`, `dex`, `amm`, `nft`, `mpt`, `confidential`, `escrow`, `vault`, `lending`, `identity`, `sponsorship`, `batch`).
+
+  Breaking: a client that ignores `tools/list_changed` no longer sees the non-core tools. Set `XRPL_TOOLSETS=all` to list every tool at startup as before, or name the toolsets to list (e.g. `XRPL_TOOLSETS=amm,nft`).
+
+### Minor Changes
+
+- f2a1c67: Transaction tool inputs no longer list the fields the server fills itself: `Fee`, `Sequence`, `LastLedgerSequence` and `NetworkID` (autofilled), and `SigningPubKey`, `TxnSignature`, `Signers` and `SponsorSignature` (set by signing). That makes the full tool list about 25% smaller (~163k tokens instead of ~219k). These fields are now dropped if a model still sends them, so an explicit Fee, Sequence or LastLedgerSequence is no longer honored on the `submit*` tools. `prepareLoanSet` keeps `LastLedgerSequence` for an absolute expiry.
+- 9378b89: Every tool now carries MCP annotations, so clients can auto-allow reads and ask before a write: `submit*` tools (including `submitSignedBlob` and `submitMultisigned`) are destructive ledger writes, `get*`, `prepare*` and `sign*` tools are read-only, local helpers are closed-world reads, `fundWalletWithFaucet` and `saveFlowRecord` are additive writes. Mastra updated to `@mastra/core` 1.89 and `@mastra/mcp` 2.13.
+
+### Patch Changes
+
+- cbcd21a: Smaller tool schemas: the full tool list is about 20% smaller (~131k tokens instead of ~163k). The transaction output schema is reduced to its fields, and how to read a result (`ok`, `tec*`, `delivered_amount`) moves to the server instructions. Memos and the shared amount schemas are shorter. Payment, AMM and NFT offer tools reuse the shared amount schemas, so a Payment token amount's `issuer` must now be a valid r-address. Common fields, `network` and `seed` have shorter descriptions.
+
 ## 2.2.0
 
 ### Minor Changes
