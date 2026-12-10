@@ -58,9 +58,11 @@ The server exposes each workflow as `run_<name>`. While it runs, it reports each
 | `confidential-mpt` | devnet          | Creates or reuses a confidential MPT, registers the ElGamal keys, converts a holder balance to confidential, then optionally sends and converts back.          |
 | `lending-setup`    | devnet          | Creates a transferable MPT, a closed-ended vault, a deposit, a loan broker and its first-loss cover. The loan itself is created afterwards with `signLoanSet`. |
 
-The input of each workflow is described in its schema, in `src/workflows/*.types.ts`.
+The input of each workflow is described in its schema, in `src/workflows/*.types.ts`. Each one takes an optional `fundingAmount` (XRP, up to 1000): the faucet amount for every wallet it creates. Left out, the faucet default applies.
 
 ## Add a tool
+
+A transaction tool lives in its own kebab-case folder, `src/tools/transactions/<name>/`, with three files: `<name>.ts` (the tool), `<name>.types.ts` (its Zod schema, built on the `shared/` schemas) and `index.ts`.
 
 Transaction tools use the factory. It adds `network` and `seed`, refuses seeds outside test networks, hex-encodes every currency code, then autofills, signs and submits the transaction:
 
@@ -88,7 +90,11 @@ export const submitPaymentTool = createTransactionTool<Payment>({
 
 Query tools use `defineMethodTool` (`src/tools/methods/shared/method-tool.ts`), with the `id`, the xrpld `command` and the `request` and `result` schemas.
 
-Export the new tool from its folder's `index.ts`. `src/catalog.ts` picks up every tool exported from `src/tools`, so the server exposes it.
+Export the new tool from its folder's `index.ts`, and the folder from `src/tools/transactions/index.ts`. `src/catalog.ts` picks up every tool exported from `src/tools`, so the server exposes it.
+
+A tool is in the core list (listed at startup) unless a toolset names it. Add every new transaction tool to a toolset in `src/toolsets.ts` (or create one), or it lands in core and grows the startup tool list (see `docs/adr/0002-tools-load-by-toolset.md`). Keep a read in core.
+
+Test a transaction tool with its real `execute` against a fake client: `src/tools/transactions/test-helpers.ts` explains the setup. Invalid input returns a result instead of throwing.
 
 The server exposes each tool under its id, so the id is the name the model sees. Name the export after the id with a `Tool` suffix (`submitPaymentTool` for `submitPayment`): a test checks it. Never rename a published tool: it breaks every client that calls it (see `docs/adr/0001-tool-names-are-camelcase-ids.md`).
 
@@ -97,8 +103,12 @@ The server exposes each tool under its id, so the id is the name the model sees.
 ```bash
 npm test               # unit tests
 npm run typecheck      # tsc
+npm run lint           # oxlint
 npm run format         # prettier
 npm run build          # bundle the server into dist/
+npm run changeset      # describe a user-facing change
 ```
+
+Before a PR, run `npm run format:check && npm run lint && npm run typecheck && npm test`. Every user-facing change needs a changeset.
 
 Domain terms are in [GLOSSARY.md](https://github.com/florent-uzio/xrpl-mcp/blob/main/GLOSSARY.md). Releases of the MCP package follow [RELEASING.md](https://github.com/florent-uzio/xrpl-mcp/blob/main/RELEASING.md).
