@@ -1,6 +1,6 @@
 {
   "name": "@florent-uzio/xrpl-mcp",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "MCP server exposing XRP Ledger tools and token issuance workflows",
   "license": "MIT",
   "author": "Florent Uzio",
