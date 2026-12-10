@@ -5,6 +5,7 @@ import packageJson from '../package.json'
 import { allTools } from './catalog'
 import { createXrplMcpServer } from './server'
 import { INSTRUCTIONS } from './tools/instructions'
+import { coreTools, TOOLSET_NAMES } from './toolsets'
 
 const server = createXrplMcpServer()
 
@@ -28,9 +29,39 @@ describe('xrpl MCP server', () => {
     expect(result).toEqual({ status: 'completed', output: { name: packageJson.name, version: packageJson.version } })
   })
 
-  it('lists every tool of the catalog, and nothing else but the workflows', async () => {
+  it('lists the core tools and enableToolsets at startup, and nothing else but the workflows', async () => {
     const names = await toolNames()
-    expect(names.filter(name => !name.startsWith('run_')).sort()).toEqual(Object.keys(allTools).sort())
+    expect(names.filter(name => !name.startsWith('run_')).sort()).toEqual(
+      [...Object.keys(coreTools), 'enableToolsets'].sort(),
+    )
+  })
+
+  it('lists every tool of the catalog when every toolset is enabled', async () => {
+    const full = createXrplMcpServer({ toolsets: TOOLSET_NAMES })
+    const names = (await full.getToolListInfo()).tools.map(tool => tool.name)
+    expect(names.filter(name => !name.startsWith('run_')).sort()).toEqual(
+      [...Object.keys(allTools), 'enableToolsets'].sort(),
+    )
+  })
+
+  it('lists the tools of a toolset once enableToolsets loads it', async () => {
+    const lazy = createXrplMcpServer()
+    const names = async () => (await lazy.getToolListInfo()).tools.map(tool => tool.name)
+    expect(await names()).not.toContain('submitAmmCreate')
+
+    const result = await lazy.executeTool('enableToolsets', { toolsets: ['amm'] })
+    expect(result).toMatchObject({ status: 'completed', output: { alreadyEnabled: [] } })
+    expect(await names()).toEqual(expect.arrayContaining(['submitAmmCreate', 'submitAmmDeposit']))
+
+    expect(await lazy.executeTool('enableToolsets', { toolsets: ['amm'] })).toMatchObject({
+      output: { added: [], alreadyEnabled: ['amm'] },
+    })
+  })
+
+  it('keeps the annotations of a tool added at runtime', async () => {
+    const lazy = createXrplMcpServer()
+    await lazy.executeTool('enableToolsets', { toolsets: ['nft'] })
+    expect(lazy.tools()['submitNFTokenMint'].mcp?.annotations).toMatchObject({ destructiveHint: true })
   })
 
   it('lists the four workflows', async () => {
@@ -91,6 +122,11 @@ describe('stdio entry point', () => {
       // Annotations reach the client over the wire
       expect(tools['xrpl_submitPayment'].mcp?.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true })
       expect(tools['xrpl_getAccountInfo'].mcp?.annotations).toMatchObject({ readOnlyHint: true })
+
+      // A toolset loaded at runtime is listed to the client over stdio
+      expect(tools['xrpl_submitAmmCreate']).toBeUndefined()
+      await tools['xrpl_enableToolsets'].execute?.({ toolsets: ['amm'] }, {} as never)
+      expect((await client.listTools())['xrpl_submitAmmCreate']).toBeDefined()
     } finally {
       await client.disconnect()
     }
