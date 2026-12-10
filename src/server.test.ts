@@ -91,7 +91,13 @@ describe('xrpl MCP server', () => {
 
   it('lists the four workflows', async () => {
     expect(await toolNames()).toEqual(
-      expect.arrayContaining(['run_iou-issuance', 'run_mpt-issuance', 'run_confidential-mpt', 'run_lending-setup']),
+      expect.arrayContaining([
+        'run_iou-issuance',
+        'run_mpt-issuance',
+        'run_confidential-mpt',
+        'run_lending-setup',
+        'run_rlusd-testnet-setup',
+      ]),
     )
   })
 

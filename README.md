@@ -7,7 +7,7 @@ An MCP server, [`@florent-uzio/xrpl-mcp`](https://www.npmjs.com/package/@florent
   - submit the XRPL transaction types (payments, trust lines, DEX offers, AMMs, NFTs, MPTs, escrows, checks, payment channels, credentials, vaults, lending, oracles, batches, confidential MPTs)
   - create and fund wallets
   - convert units and currency codes
-- **4 workflows** for multi-step setups on test networks: IOU issuance, MPT issuance, confidential MPT and lending setup.
+- **5 workflows** for multi-step setups on test networks: IOU issuance, MPT issuance, confidential MPT, lending setup and RLUSD testnet setup.
 
 ## Use it from Claude Code
 
@@ -51,12 +51,13 @@ A client that does not refresh its tool list on `tools/list_changed` never sees 
 
 The server exposes each workflow as `run_<name>`. While it runs, it reports each step as an MCP progress notification (`Step 2/5: ...`) to clients that ask for progress, such as Claude Code.
 
-| Workflow           | Network         | What it does                                                                                                                                                   |
-| ------------------ | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `iou-issuance`     | testnet, devnet | Funds an issuer and holders, configures the issuer, creates the trust lines and sends the token to each holder.                                                |
-| `mpt-issuance`     | testnet, devnet | Funds an issuer and holders, creates the MPT issuance (flags, scale, metadata), opts the holders in and sends them the token.                                  |
-| `confidential-mpt` | devnet          | Creates or reuses a confidential MPT, registers the ElGamal keys, converts a holder balance to confidential, then optionally sends and converts back.          |
-| `lending-setup`    | devnet          | Creates a transferable MPT, a closed-ended vault, a deposit, a loan broker and its first-loss cover. The loan itself is created afterwards with `signLoanSet`. |
+| Workflow              | Network         | What it does                                                                                                                                                                |
+| --------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `iou-issuance`        | testnet, devnet | Funds an issuer and holders, configures the issuer, creates the trust lines and sends the token to each holder.                                                             |
+| `mpt-issuance`        | testnet, devnet | Funds an issuer and holders, creates the MPT issuance (flags, scale, metadata), opts the holders in and sends them the token.                                               |
+| `confidential-mpt`    | devnet          | Creates or reuses a confidential MPT, registers the ElGamal keys, converts a holder balance to confidential, then optionally sends and converts back.                       |
+| `rlusd-testnet-setup` | testnet, devnet | Funds a wallet with XRP and creates its RLUSD trust line, then points to the [tryrlusd.com](https://tryrlusd.com/) faucet (GitHub sign-in, no API) to claim the test RLUSD. |
+| `lending-setup`       | devnet          | Creates a transferable MPT, a closed-ended vault, a deposit, a loan broker and its first-loss cover. The loan itself is created afterwards with `signLoanSet`.              |
 
 The input of each workflow is described in its schema, in `src/workflows/*.types.ts`. Each one takes an optional `fundingAmount` (XRP, up to 1000): the faucet amount for every wallet it creates. Left out, the faucet default applies.
 
