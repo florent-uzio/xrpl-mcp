@@ -11,6 +11,7 @@ import {
 import { z } from 'zod'
 import { assertSeedAllowed, autofill, getXrplClient, networkSchema } from '../../../helpers'
 import { xrplLoanSetSchema } from './loan-set.types'
+import { NETWORK_READ } from '../../annotations'
 
 /** One signing key, or the keys of a signer list (each seed is the seed of a signer's account). */
 type SignerSeeds = { seed?: string; signerSeeds?: string[] }
@@ -76,6 +77,7 @@ export const signLoanSet = async (
 
 export const signLoanSetTool = createTool({
   id: 'signLoanSet',
+  mcp: { annotations: NETWORK_READ },
   description: `Sign a LoanSet as both parties (testnet/devnet only) and return the signed blob. Nothing is submitted.
 
 A LoanSet needs two signatures: Account (broker owner or borrower) signs normally, and Counterparty adds a CounterpartySignature made with a dedicated signing prefix. submitLoanSet cannot make the second one, so use this tool to create a loan, then pass tx_blob to submitSignedBlob.

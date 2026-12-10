@@ -1,6 +1,7 @@
-import { createTool } from '@mastra/core/tools'
+import { createTool, type ToolAnnotations } from '@mastra/core/tools'
 import { Request } from 'xrpl'
 import { z } from 'zod'
+import { NETWORK_READ } from '../../annotations'
 import { getXrplClient, networkSchema } from '../../../helpers'
 import { encodeCurrencyCodesDeep } from '../../transactions/shared'
 import { xrplMethodResponse } from './response'
@@ -14,6 +15,8 @@ type MethodToolConfig<TRequest extends z.ZodObject, TResult extends z.ZodRawShap
   request: TRequest
   /** The useful fields of the response's result; see xrplMethodResponse. */
   result: TResult
+  /** MCP annotations. Default: a read. */
+  annotations?: ToolAnnotations
 }
 
 /**
@@ -26,6 +29,7 @@ export const defineMethodTool = <TRequest extends z.ZodObject, TResult extends z
   description,
   request,
   result,
+  annotations = NETWORK_READ,
 }: MethodToolConfig<TRequest, TResult>) =>
   createTool({
     id,
@@ -34,6 +38,7 @@ export const defineMethodTool = <TRequest extends z.ZodObject, TResult extends z
     outputSchema: xrplMethodResponse(result),
     // The schema documents the response; a server answer that differs is logged, never rejected
     outputValidation: 'warn',
+    mcp: { annotations },
     execute: async inputData => {
       // TS cannot narrow a generic zod object, so name the two fields it always has
       const { network, request } = inputData as { network: string; request: object }

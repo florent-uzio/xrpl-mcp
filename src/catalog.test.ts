@@ -2,6 +2,7 @@ import { Tool } from '@mastra/core/tools'
 import { describe, expect, it } from 'vitest'
 import { allTools, workflows } from './catalog'
 import * as toolsBarrel from './tools'
+import { LEDGER_WRITE } from './tools/annotations'
 import { INSTRUCTIONS } from './tools/instructions'
 
 const barrelTools = Object.entries(toolsBarrel).filter(
@@ -35,6 +36,26 @@ describe('catalog', () => {
     expect(named).not.toBeNull()
     for (const name of new Set(named)) {
       expect(Object.keys(allTools), `instructions name ${name}`).toContain(name)
+    }
+  })
+
+  // Clients auto-allow reads and confirm writes from these hints.
+  it('annotates every tool', () => {
+    for (const tool of Object.values(allTools)) {
+      expect(tool.mcp?.annotations, tool.id).toBeDefined()
+    }
+  })
+
+  it('marks every submit tool as a ledger write, and nothing else', () => {
+    for (const tool of Object.values(allTools)) {
+      const isWrite = tool.mcp?.annotations === LEDGER_WRITE
+      expect(isWrite, tool.id).toBe(tool.id.startsWith('submit'))
+    }
+  })
+
+  it('marks every get tool as read-only', () => {
+    for (const tool of Object.values(allTools).filter(tool => tool.id.startsWith('get'))) {
+      expect(tool.mcp?.annotations?.readOnlyHint, tool.id).toBe(true)
     }
   })
 

@@ -88,6 +88,9 @@ describe('stdio entry point', () => {
       const tools = await client.listTools()
       const result = await tools['xrpl_getMcpVersion'].execute?.({}, {} as never)
       expect(JSON.stringify(result)).toContain(packageJson.version)
+      // Annotations reach the client over the wire
+      expect(tools['xrpl_submitPayment'].mcp?.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true })
+      expect(tools['xrpl_getAccountInfo'].mcp?.annotations).toMatchObject({ readOnlyHint: true })
     } finally {
       await client.disconnect()
     }

@@ -1,6 +1,7 @@
 import { createTool } from '@mastra/core/tools'
 import { SubmittableTransaction, Wallet } from 'xrpl'
 import { z } from 'zod'
+import { LEDGER_WRITE } from '../../annotations'
 import { assertSeedAllowed, getXrplClient, submit } from '../../../helpers'
 import { encodeCurrencyCodesDeep } from '../shared/asset'
 import {
@@ -64,6 +65,7 @@ export const useTransactionToolFactory = <S extends FactorySchema>(params: S) =>
       outputSchema: transactionResponseSchema,
       // The transaction is already submitted when the result is validated: never turn it into an error (the model would retry)
       outputValidation: 'warn',
+      mcp: { annotations: LEDGER_WRITE },
       execute: async inputData => {
         if (!inputData) {
           throw new Error('Input data not found - ensure the tool is called with proper input')

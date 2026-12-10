@@ -3,6 +3,7 @@ import { Client, deriveConfidentialKeypair, fetchMPTokenIssuance, prepareConfide
 import { z } from 'zod'
 import { getXrplClient, networkSchema, withReadableErrors, xrplAddressSchema } from '../../helpers'
 import { assertKeyMatches } from './shared'
+import { NETWORK_READ } from '../annotations'
 
 type PrepareParams = {
   issuer: string
@@ -33,6 +34,7 @@ export const prepareClawback = async (client: Client, params: PrepareParams) => 
 
 export const prepareConfidentialClawbackTool = createTool({
   id: 'prepareConfidentialClawback',
+  mcp: { annotations: NETWORK_READ },
   description: `Generate the ZK proof for a ConfidentialMPTClawback and return the unsigned transaction. Read-only, nothing is submitted.
 
 A confidential clawback is all-or-nothing: the proof ties MPTAmount to the issuer's encrypted copy of the holder's balance, so MPTAmount is always the holder's whole confidential balance (inbox + spending). A smaller amount cannot be proven (tecBAD_PROOF). To leave the holder a part, claw back everything, then pay the remainder back.

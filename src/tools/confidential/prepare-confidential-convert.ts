@@ -3,6 +3,7 @@ import { Client, deriveConfidentialKeypair, fetchMPToken, prepareConfidentialCon
 import { z } from 'zod'
 import { getXrplClient, networkSchema, withReadableErrors, xrplAddressSchema } from '../../helpers'
 import { assertKeyMatches } from './shared'
+import { NETWORK_READ } from '../annotations'
 
 type PrepareParams = {
   holder: string
@@ -38,6 +39,7 @@ export const prepareConvert = async (client: Client, params: PrepareParams) => {
 
 export const prepareConfidentialConvertTool = createTool({
   id: 'prepareConfidentialConvert',
+  mcp: { annotations: NETWORK_READ },
   description: `Generate the ciphertexts (and key registration proof when needed) for a ConfidentialMPTConvert and return the unsigned transaction. Read-only, nothing is submitted.
 
 Input:

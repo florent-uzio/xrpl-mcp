@@ -3,6 +3,7 @@ import { Client, LoanSet } from 'xrpl'
 import { z } from 'zod'
 import { autofill, getXrplClient, networkSchema } from '../../../helpers'
 import { xrplLoanSetSchema } from './loan-set.types'
+import { NETWORK_READ } from '../../annotations'
 
 const DEFAULT_EXPIRY_LEDGERS = 200
 
@@ -33,6 +34,7 @@ export const prepareLoanSet = async (client: Client, { txn, expiryLedgers }: Pre
 
 export const prepareLoanSetTool = createTool({
   id: 'prepareLoanSet',
+  mcp: { annotations: NETWORK_READ },
   description: `Autofill a LoanSet and return it unsigned, for the two parties to sign on their own machines. Read-only: no seed, nothing is signed or submitted. Works on every network, mainnet included.
 
 On testnet/devnet with both seeds, use signLoanSet instead.

@@ -9,6 +9,7 @@ import {
 } from 'xrpl'
 import { z } from 'zod'
 import { getXrplClient, networkSchema, withReadableErrors, xrplAddressSchema } from '../../helpers'
+import { NETWORK_READ } from '../annotations'
 
 const mptIssuanceId = z.string().describe('Hex ID of the MPT issuance')
 const amount = z.string().regex(/^\d+$/).describe('Integer string')
@@ -120,6 +121,7 @@ export const prepareBatch = async (client: Client, params: PrepareParams) => {
 
 export const prepareConfidentialBatchTool = createTool({
   id: 'prepareConfidentialBatch',
+  mcp: { annotations: NETWORK_READ },
   description: `Build the unsigned Batch for a Batch that contains at least one confidential MPT operation (convert, convertBack, send, mergeInbox, clawback). Read-only, nothing is submitted. ALWAYS use this instead of building the inner transactions by hand: their ZK proofs and ciphertexts depend on the Sequence of each inner and on the confidential balances as changed by the previous inners, which only this tool computes.
 
 Input:
