@@ -44,6 +44,31 @@ describe('xrpl MCP server', () => {
     )
   })
 
+  // Autofilled or set by signing: listing them in ~70 transaction schemas cost tokens for fields the model never sets.
+  it('leaves autofilled and signing fields out of the transaction tool inputs', async () => {
+    const LEFT_OUT = [
+      'Fee',
+      'Sequence',
+      'LastLedgerSequence',
+      'NetworkID',
+      'SigningPubKey',
+      'TxnSignature',
+      'Signers',
+      'SponsorSignature',
+    ]
+    const { tools } = await createXrplMcpServer({ toolsets: TOOLSET_NAMES }).getToolListInfo()
+    const txnTools = tools.filter(tool => (tool.inputSchema.properties as any)?.txn?.properties)
+    expect(txnTools.length).toBeGreaterThan(70)
+    for (const tool of txnTools) {
+      const fields = Object.keys((tool.inputSchema.properties as any).txn.properties)
+      const allowed = tool.name === 'prepareLoanSet' ? ['LastLedgerSequence'] : []
+      expect(
+        fields.filter(field => LEFT_OUT.includes(field) && !allowed.includes(field)),
+        tool.name,
+      ).toEqual([])
+    }
+  })
+
   it('lists the tools of a toolset once enableToolsets loads it', async () => {
     const lazy = createXrplMcpServer()
     const names = async () => (await lazy.getToolListInfo()).tools.map(tool => tool.name)
