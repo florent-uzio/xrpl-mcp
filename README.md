@@ -39,6 +39,13 @@ claude mcp add xrpl -- npm --prefix "$(pwd)" run --silent mcp
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `XRPL_RECORDS_DIR`         | Folder for flow records. Defaults to `~/.xrpl-mcp/records`.                                                                                                                                                                              |
 | `XRPL_EXTRA_TEST_NETWORKS` | Comma-separated URLs of other test networks where seeds are allowed, e.g. a local node. Pass it to the MCP server with `claude mcp add xrpl --env XRPL_EXTRA_TEST_NETWORKS=ws://localhost:6006 -- npx -y @florent-uzio/xrpl-mcp@latest`. |
+| `XRPL_TOOLSETS`            | Toolsets listed at startup, on top of the core tools: comma-separated names, or `all` for every tool. Unset: core only, the rest loads with `enableToolsets`.                                                                            |
+
+## Toolsets
+
+At startup the server lists only its core tools: every read, the conversions, wallets, flow records, the workflows, `submitPayment`, `submitTrustSet` and `submitSignedBlob`. That keeps the tool list about 80% smaller. The other transaction tools come in toolsets, which the model loads with `enableToolsets` when it needs them: `account`, `dex`, `amm`, `nft`, `mpt`, `confidential`, `escrow`, `vault`, `lending`, `identity`, `sponsorship`, `batch` (see `src/toolsets.ts`).
+
+A client that does not refresh its tool list on `tools/list_changed` never sees a loaded toolset. For such a client, list the toolsets at startup with `XRPL_TOOLSETS`.
 
 ## Workflows
 

@@ -27,3 +27,7 @@ _Avoid_: run log, wallet store
 **Sponsor**:
 An account that pays the fee and/or the reserve of another account's transaction (XLS-68). It is named in the transaction's `Sponsor` field, with `SponsorFlags` saying what it covers, and it signs too (`SponsorSignature`).
 _Avoid_: payer, fee payer, delegate (a Delegate acts for Account; a Sponsor only pays)
+
+**Toolset**:
+A named group of transaction tools (`amm`, `nft`, `lending`, ...) that the server lists only once loaded, with `enableToolsets` or `XRPL_TOOLSETS`. Tools no toolset names are the core tools, listed from startup.
+_Avoid_: plugin, module, tool group

@@ -35,7 +35,8 @@ describe('catalog', () => {
     const named = INSTRUCTIONS.replace(/`[^`]*`/g, '').match(/\b[a-z]+[A-Z]\w*/g)
     expect(named).not.toBeNull()
     for (const name of new Set(named)) {
-      expect(Object.keys(allTools), `instructions name ${name}`).toContain(name)
+      // enableToolsets is the server's own tool, not one of the catalog (src/toolsets.ts)
+      expect([...Object.keys(allTools), 'enableToolsets'], `instructions name ${name}`).toContain(name)
     }
   })
 
