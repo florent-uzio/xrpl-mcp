@@ -72,7 +72,7 @@ describe('workflow tools', () => {
     const sent = progress.mock.calls.map(([params]) => params)
     expect(sent.at(-1)).toMatchObject({ progress: 5, message: 'Stopped: failed' })
     const values = sent.map(p => p.progress)
-    expect(values).toEqual(values.toSorted((a, b) => a - b))
+    expect(values.every((value, i) => i === 0 || value > values[i - 1])).toBe(true)
   })
 
   it('returns what run.start returns', async () => {
