@@ -25,6 +25,19 @@ export const resultShape = {
   recordPath: z.string().describe('Path of the saved record file'),
 }
 
+/**
+ * Optional faucet amount for the wallets a workflow creates. Left out, the faucet gives its default amount.
+ * Public faucets reject more than 1000 XRP, and an account needs the base reserve plus 2 XRP for each object it owns.
+ */
+export const fundingAmountSchema = z
+  .string()
+  .regex(/^\d+(\.\d+)?$/, 'Must be a positive XRP amount, e.g. "5" or "25.5"')
+  .refine(value => Number(value) > 0 && Number(value) <= 1000, 'Must be above 0 and at most 1000 XRP')
+  .optional()
+  .describe(
+    'XRP the faucet gives each new wallet, as a string (not drops), e.g. "5". Max 1000. Default: the faucet default (10 on testnet and devnet). Keep enough for the reserve of what the wallet will own',
+  )
+
 export const addressSchema = z.string().describe('Classic address')
 
 /**

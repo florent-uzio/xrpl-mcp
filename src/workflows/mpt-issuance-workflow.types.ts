@@ -2,7 +2,7 @@ import { MPTokenIssuanceCreateFlags } from 'xrpl'
 import z from 'zod'
 import { workflowNetworkSchema } from '../helpers'
 import { mptMetadataSchema } from '../tools/transactions/shared/mpt-metadata'
-import { addressSchema, resultShape, txnResultSchema, walletRecordSchema } from './results'
+import { addressSchema, fundingAmountSchema, resultShape, txnResultSchema, walletRecordSchema } from './results'
 
 /**
  * Flag names (e.g. "tfMPTCanTransfer") from xrpl's MPTokenIssuanceCreateFlags enum.
@@ -52,6 +52,7 @@ const issuanceSchema = z.object({
 const mptIssuanceBaseSchema = z.object({
   network: workflowNetworkSchema(['testnet', 'devnet'], 'Network to use for the workflow'),
   issuance: issuanceSchema.describe('MPT issuance properties'),
+  fundingAmount: fundingAmountSchema,
   holders: z.number().int().positive().describe('Number of holder wallets to create'),
   mintAmount: z
     .string()

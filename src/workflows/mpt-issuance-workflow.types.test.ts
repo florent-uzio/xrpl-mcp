@@ -12,6 +12,14 @@ describe('mptIssuanceWorkflowSchema', () => {
     expect(result.success).toBe(true)
   })
 
+  it.each(['5', '25.5', '1000'])('accepts a funding amount of %s XRP', fundingAmount => {
+    expect(mptIssuanceWorkflowSchema.safeParse({ ...base, issuance: {}, fundingAmount }).success).toBe(true)
+  })
+
+  it.each(['0', '1001', '-5', 'ten', '5 XRP'])('rejects a funding amount of %s', fundingAmount => {
+    expect(mptIssuanceWorkflowSchema.safeParse({ ...base, issuance: {}, fundingAmount }).success).toBe(false)
+  })
+
   it('rejects a transfer fee without tfMPTCanTransfer', () => {
     const result = mptIssuanceWorkflowSchema.safeParse({ ...base, issuance: { transferFee: 500 } })
     expect(result.success).toBe(false)

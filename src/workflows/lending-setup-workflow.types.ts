@@ -1,6 +1,6 @@
 import z from 'zod'
 import { workflowNetworkSchema } from '../helpers'
-import { addressSchema, resultShape, txnResultSchema, walletRecordSchema } from './results'
+import { addressSchema, fundingAmountSchema, resultShape, txnResultSchema, walletRecordSchema } from './results'
 
 /**
  * LendingProtocolV1_1 (closed-ended vaults) is only enabled on devnet for now.
@@ -51,6 +51,7 @@ const lendingSetupBaseSchema = z.object({
     ])
     .default({ source: 'create', assetScale: 2 })
     .describe('Create a new MPT (default) or reuse an existing one. Ask the user which one they want'),
+  fundingAmount: fundingAmountSchema,
   mintAmount: amountSchema
     .default('100000000')
     .describe(

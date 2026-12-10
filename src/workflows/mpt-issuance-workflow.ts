@@ -24,7 +24,11 @@ const createWallets = createStep({
   outputSchema: walletsSchema,
   execute: async ({ inputData }) => {
     return attempt('create wallets', async () => {
-      const [issuer, ...holders] = await fundWallets(await getXrplClient(inputData.network), inputData.holders + 1)
+      const [issuer, ...holders] = await fundWallets(
+        await getXrplClient(inputData.network),
+        inputData.holders + 1,
+        inputData.fundingAmount,
+      )
 
       return { ...inputData, issuer, holders }
     })

@@ -58,6 +58,15 @@ describe('fundWallets', () => {
     expect(new Set(wallets.map(wallet => wallet.address)).size).toBe(3)
     wallets.forEach(wallet => expect(Wallet.fromSeed(wallet.seed).classicAddress).toBe(wallet.address))
   })
+
+  it('asks the faucet for the given amount of XRP', async () => {
+    const client = fakeClient()
+
+    await fundWallets(client as never, 2, '5')
+
+    expect(client.fundWallet).toHaveBeenCalledTimes(2)
+    client.fundWallet.mock.calls.forEach(call => expect(call).toEqual([null, { amount: '5' }]))
+  })
 })
 
 describe('createdEntryId', () => {
