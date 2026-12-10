@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { Batch } from 'xrpl'
-import { xrplCommonFieldsSchema } from '../shared/common-fields'
+import { xrplCommonFieldsSchema, xrplSignersSchema } from '../shared/common-fields'
 
 /**
  * Batch-specific fields schema
@@ -33,7 +33,7 @@ export const xrplBatchFieldsSchema = z.object({
           Account: z.string().describe('Inner-transaction account other than the outer Account'),
           SigningPubKey: z.string().optional().describe('Hex public key (single-signing)'),
           TxnSignature: z.string().optional().describe('Hex batch signature (single-signing)'),
-          Signers: xrplCommonFieldsSchema.shape.Signers.optional().describe('Multi-signing entries'),
+          Signers: xrplSignersSchema.optional().describe('Multi-signing entries'),
         }),
       }),
     )

@@ -7,8 +7,17 @@ import { NETWORK_READ } from '../../annotations'
 
 const DEFAULT_EXPIRY_LEDGERS = 200
 
+/** The LoanSet terms, plus an explicit expiry: the shared schema leaves LastLedgerSequence to autofill. */
+const preparedLoanSetSchema = xrplLoanSetSchema.extend({
+  LastLedgerSequence: z
+    .number()
+    .int()
+    .optional()
+    .describe('Ledger index after which the transaction expires. Overrides expiryLedgers'),
+})
+
 type PrepareParams = {
-  txn: z.infer<typeof xrplLoanSetSchema>
+  txn: z.infer<typeof preparedLoanSetSchema>
   expiryLedgers?: number
 }
 
@@ -54,7 +63,7 @@ If Account sends any other transaction in between, the Sequence is used up and t
 The Fee covers the counterparty's signer list. If Account itself multi-signs (it has a signer list), the Fee is too low: add one base fee per Account signer to Fee before anyone signs. Then each Account signer signs with wallet.sign(txn, true), the signatures are merged with multisign([...blobs]), and the counterparty signs the merged blob. A multisigning counterparty uses signLoanSetByCounterparty(wallet, tx_blob, { multisign: true }) per signer, merged with combineLoanSetCounterpartySigners([...blobs]).`,
   inputSchema: z.object({
     network: networkSchema,
-    txn: xrplLoanSetSchema.describe('LoanSet terms, with Account and Counterparty set'),
+    txn: preparedLoanSetSchema.describe('LoanSet terms, with Account and Counterparty set'),
     expiryLedgers: z
       .number()
       .int()

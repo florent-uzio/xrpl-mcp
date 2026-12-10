@@ -36,30 +36,17 @@ export const xrplSignersSchema = z
   )
   .describe('Multi-signature entries authorizing this transaction (up to 32)')
 
-// SponsorSignature: the sponsor's single signature, its multi-signature (Signers), or the empty-key placeholder
-export const xrplSponsorSignatureSchema = z
-  .union([
-    z.object({
-      SigningPubKey: z.string().describe('Hex public key of the sponsor'),
-      TxnSignature: z.string().describe('Hex signature of the sponsor'),
-    }),
-    z.object({ Signers: xrplSignersSchema.describe('Multi-signature entries when the sponsor has a signer list') }),
-    z.object({ SigningPubKey: z.literal('').describe('Empty placeholder: only valid on inner Batch transactions') }),
-  ])
-  .describe("The sponsor's signature (XLS-68). Added by signAsSponsor: do not set it by hand")
-
+/**
+ * The common fields a tool input takes. Left out on purpose, to keep every transaction tool's schema small:
+ * - Fee, Sequence, LastLedgerSequence, NetworkID: autofilled before signing (Sequence is 0 with a Ticket).
+ * - SigningPubKey, TxnSignature, Signers: set by signing, which the tools do with the seed.
+ * - SponsorSignature: added by signAsSponsor or prepareSponsored, or as the Batch inner placeholder by submitBatch.
+ * Fields outside the schema are dropped from the input, so a model that still sends them changes nothing.
+ */
 export const xrplCommonFieldsSchema = z.object({
-  // Required (by protocol) but often auto-filled by server if using submitAndWait with autofill
   Account: xrplAddressSchema.describe('The account that initiated the transaction (r-address)'),
   TransactionType: z.string().describe('The type of transaction (e.g., Payment, TrustSet, OfferCreate, etc.)'),
-
-  // Common optional / auto-fillable fields
-  Fee: z.string().optional().describe('Transaction cost in drops; typically auto-filled by the server'),
-  Sequence: z.number().optional().describe('Account sequence number; typically auto-filled; 0 when using a Ticket'),
-  LastLedgerSequence: z.number().optional().describe('Highest ledger index this transaction can appear in'),
   Flags: z.number().optional().describe('Bit-flags that affect how the transaction should behave'),
-
-  // Optional fields
   AccountTxnID: z
     .string()
     .optional()
@@ -68,7 +55,7 @@ export const xrplCommonFieldsSchema = z.object({
   Sponsor: xrplAddressSchema
     .optional()
     .describe(
-      'Sponsor account (XLS-68) that pays the fee and/or the reserve of this transaction instead of Account. The sponsor must sign too (SponsorSignature): use signAsSponsor or prepareSponsored',
+      'Sponsor account (XLS-68) that pays the fee and/or the reserve of this transaction instead of Account. The sponsor must sign too: use signAsSponsor or prepareSponsored',
     ),
   SponsorFlags: z
     .number()
@@ -77,27 +64,9 @@ export const xrplCommonFieldsSchema = z.object({
     .max(3)
     .optional()
     .describe('Required with Sponsor: 1 (spfSponsorFee) sponsors the fee, 2 (spfSponsorReserve) the reserve, 3 both'),
-  SponsorSignature: xrplSponsorSignatureSchema.optional(),
   SourceTag: z.number().optional().describe('Arbitrary integer used to identify a payment reason or sender'),
-  TicketSequence: z
-    .number()
-    .optional()
-    .describe('Sequence number of the Ticket to use in place of Sequence (Sequence must be 0)'),
-  NetworkID: z
-    .number()
-    .optional()
-    .describe('Chain network ID. MUST be omitted for networks with ID <= 1024; REQUIRED when ID >= 1025'),
-
-  // Signing fields (usually added automatically by signing process)
-  SigningPubKey: z
-    .string()
-    .optional()
-    .describe('Hex public key; automatically added when signing (empty when multi-signing)'),
-  TxnSignature: z.string().optional().describe('Hex signature; automatically added when signing'),
-
-  // Structured arrays
+  TicketSequence: z.number().optional().describe('Sequence number of the Ticket to use in place of Sequence'),
   Memos: xrplMemosSchema.optional(),
-  Signers: xrplSignersSchema.optional(),
 })
 
 export type XrplCommonFields = z.infer<typeof xrplCommonFieldsSchema>
