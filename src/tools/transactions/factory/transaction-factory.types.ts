@@ -1,6 +1,7 @@
 import { createTool } from '@mastra/core/tools'
 import { SubmittableTransaction } from 'xrpl'
 import z from 'zod'
+import { networkSchema } from '../../../helpers'
 
 type CreateToolConfig = Parameters<typeof createTool>[0]
 
@@ -22,31 +23,17 @@ export type TransactionToolConfig<T extends SubmittableTransaction, S extends Fa
 
 /**
  * Output schema shared by all transaction tools (the submitAndWait response).
- * Fields are optional and extra fields are kept, so a valid response is never rejected.
+ * Fields are optional and extra fields are kept, so a valid response is never rejected. No descriptions: this schema
+ * is repeated in ~70 tools, and how to read a result (ok, tec*) is in the server instructions.
  */
 export const transactionResponseSchema = z.looseObject({
-  ok: z.boolean().describe('true only if the transaction succeeded (tesSUCCESS) in a validated ledger'),
-  engine_result: z
-    .string()
-    .describe('Result code, e.g. tesSUCCESS. tec* = failed but final (fee charged): report it, do not retry'),
-  id: z.union([z.string(), z.number()]).optional(),
-  type: z.string().optional(),
+  ok: z.boolean(),
+  engine_result: z.string(),
   result: z.looseObject({
-    hash: z.string().optional().describe('Transaction hash'),
-    validated: z.boolean().optional().describe('true once the transaction is in a validated (final) ledger'),
-    ledger_index: z.number().optional().describe('Ledger the transaction was included in'),
-    meta: z
-      .union([
-        z.string(),
-        z.looseObject({
-          TransactionResult: z
-            .string()
-            .optional()
-            .describe('tesSUCCESS = applied. tec* = included but failed (fee charged). Anything else = not applied'),
-          delivered_amount: z.unknown().optional().describe('Amount actually delivered (Payment)'),
-        }),
-      ])
-      .optional(),
+    hash: z.string().optional(),
+    validated: z.boolean().optional(),
+    ledger_index: z.number().optional(),
+    meta: z.unknown().optional(),
   }),
 })
 
@@ -54,12 +41,8 @@ export const transactionResponseSchema = z.looseObject({
  * Common input schema for all transaction tools
  */
 export const baseTransactionSchema = z.object({
-  network: z.string().describe('Network to submit the transaction to, e.g. "wss://s.altnet.rippletest.net:51233"'),
-  seed: z
-    .string()
-    .describe(
-      'Seed of the Account, test networks only. On mainnet, sign the transaction elsewhere and use submitSignedBlob',
-    ),
+  network: networkSchema,
+  seed: z.string().describe("Account's seed, test networks only (mainnet: sign elsewhere, use submitSignedBlob)"),
 })
 
 /**

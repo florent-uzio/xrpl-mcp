@@ -6,14 +6,16 @@ import { xrplAddressSchema, xrplDecimalValueSchema } from '../../../helpers'
  * Reference: https://xrpl.org/docs/references/protocol/data-types/basic-data-types#specifying-currency-amounts
  */
 export const xrplCurrencyAmountSchema = z.object({
-  currency: z
-    .string()
-    .describe(
-      'Currency code: 3-letter ISO 4217 code or longer custom code (converted to 160-bit hex automatically). "XRP" is not valid here. Examples: "USD", "RLUSD"',
-    ),
-  value: xrplDecimalValueSchema.describe('Quoted decimal amount, e.g. "100" or "0.5"'),
-  issuer: xrplAddressSchema.describe('Address of the token issuer (r-address)'),
+  currency: z.string().describe('Token code, e.g. "USD" or "RLUSD" (not "XRP")'),
+  value: xrplDecimalValueSchema.describe('Decimal string, e.g. "0.5"'),
+  issuer: xrplAddressSchema,
 })
+
+/** XRP as a string of drops. Repeated in many schemas, so its description stays short. */
+export const xrplDropsSchema = z.string().describe('XRP in drops, e.g. "1000000" = 1 XRP')
+
+/** XRP in drops or a trust line token (no MPT) */
+export const xrplXrpOrTokenAmountSchema = z.union([xrplDropsSchema, xrplCurrencyAmountSchema])
 
 /** 256-bit hash as 64 hex characters (ledger entry IDs such as VaultID, LoanBrokerID, LoanID) */
 export const xrplHash256Schema = z.string().regex(/^[0-9A-Fa-f]{64}$/, 'Must be a 64-character hex string')

@@ -1,11 +1,8 @@
 import { z } from 'zod'
-import { xrplAssetSchema, xrplCurrencyAmountSchema } from '../shared'
+import { xrplAssetSchema, xrplCurrencyAmountSchema, xrplXrpOrTokenAmountSchema } from '../shared'
 import { xrplCommonFieldsSchema } from '../shared/common-fields'
 
-const xrplAmmAmountSchema = z.union([
-  z.string().describe('XRP amount in drops, e.g. "1000000" = 1 XRP'),
-  xrplCurrencyAmountSchema,
-])
+const xrplAmmAmountSchema = xrplXrpOrTokenAmountSchema
 
 /**
  * AMMDeposit-specific fields schema
