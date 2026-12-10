@@ -1,13 +1,10 @@
 import { z } from 'zod'
 import { xrplAddressSchema } from '../../../helpers'
-import { xrplCurrencyAmountSchema, xrplHash256Schema } from '../shared'
+import { xrplXrpOrTokenAmountSchema, xrplHash256Schema } from '../shared'
 import { xrplCommonFieldsSchema } from '../shared/common-fields'
 
 /** XRP in drops (string) or a trust line token. xrpl.js does not support MPT amounts for NFT offers. */
-const xrplNftAmountSchema = z.union([
-  z.string().describe('XRP amount in drops, e.g. "1000000" = 1 XRP'),
-  xrplCurrencyAmountSchema,
-])
+const xrplNftAmountSchema = xrplXrpOrTokenAmountSchema
 
 /**
  * NFTokenCreateOffer flags

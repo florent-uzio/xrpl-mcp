@@ -1,8 +1,8 @@
 import z from 'zod'
 import { currencyCodeToHex, xrplAddressSchema } from '../../../helpers'
-import { xrplCurrencyAmountSchema } from './transaction-fields'
+import { xrplCurrencyAmountSchema, xrplDropsSchema } from './transaction-fields'
 
-const mptIssuanceIdSchema = z.string().describe('MPT issuance ID (48 hex characters)')
+const mptIssuanceIdSchema = z.string().describe('48 hex characters')
 
 /**
  * Asset definition without an amount: XRP, a trust line token or an MPT
@@ -11,8 +11,8 @@ const mptIssuanceIdSchema = z.string().describe('MPT issuance ID (48 hex charact
 export const xrplAssetSchema = z.union([
   z.object({ currency: z.literal('XRP') }),
   z.object({
-    currency: z.string().describe('Currency code (converted to 160-bit hex automatically), e.g. "USD", "RLUSD"'),
-    issuer: xrplAddressSchema.describe('Address of the token issuer (r-address)'),
+    currency: z.string().describe('Token code, e.g. "USD" or "RLUSD"'),
+    issuer: xrplAddressSchema,
   }),
   z.object({ mpt_issuance_id: mptIssuanceIdSchema }),
 ])
@@ -20,15 +20,11 @@ export const xrplAssetSchema = z.union([
 /** An MPT amount: the issuance ID and a quoted integer */
 export const xrplMptAmountSchema = z.object({
   mpt_issuance_id: mptIssuanceIdSchema,
-  value: z.string().describe('Quoted integer amount'),
+  value: z.string().describe('Integer string'),
 })
 
 /** Asset with an amount: XRP in drops (string), a trust line token or an MPT */
-export const xrplAssetAmountSchema = z.union([
-  z.string().describe('XRP amount in drops, e.g. "1000000" = 1 XRP'),
-  xrplCurrencyAmountSchema,
-  xrplMptAmountSchema,
-])
+export const xrplAssetAmountSchema = z.union([xrplDropsSchema, xrplCurrencyAmountSchema, xrplMptAmountSchema])
 
 /** Converts the currency code of a token asset or amount to hex. XRP, MPT and drops strings are returned unchanged. */
 export const encodeCurrencyCodes = <T>(value: T): T => {

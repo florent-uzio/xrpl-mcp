@@ -8,9 +8,7 @@ export const xrplAddressSchema = z
 /** Websocket URL of the XRPL server to use */
 export const networkSchema = z
   .string()
-  .describe(
-    'Websocket URL of the XRPL server, e.g. "wss://s.altnet.rippletest.net:51233" (testnet), "wss://s.devnet.rippletest.net:51233" (devnet), "wss://s2.ripple.com" (mainnet)',
-  )
+  .describe('XRPL WebSocket URL, e.g. "wss://s.altnet.rippletest.net:51233/" (testnet)')
 
 /** Decimal string used for XRPL amounts (no sign, optional fraction and exponent) */
 export const xrplDecimalValueSchema = z

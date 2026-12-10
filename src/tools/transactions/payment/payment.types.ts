@@ -1,35 +1,14 @@
 import { z } from 'zod'
-import { xrplAddressSchema, xrplDecimalValueSchema } from '../../../helpers'
+import { xrplAddressSchema } from '../../../helpers'
 import { xrplCommonFieldsSchema } from '../shared/common-fields'
+import { xrplAssetAmountSchema } from '../shared/asset'
 import { xrplHash256Schema } from '../shared/transaction-fields'
 
 // XRPL Payment Transaction Fields schema
 // Reference: https://xrpl.org/docs/references/protocol/transactions/types/payment
 
-// Currency Amount: XRP in drops as string OR Issued currency object
-export const xrplCurrencyAmountSchema = z.union([
-  // XRP in drops
-  z.string().describe('XRP amount in drops (string, e.g., "1000000" for 1 XRP)'),
-  // Issued currency
-  z
-    .object({
-      currency: z.string().describe('Currency code (3-char ISO or 160-bit hex)'),
-      value: xrplDecimalValueSchema.describe('Amount value as a decimal string'),
-      issuer: xrplAddressSchema.describe('Issuer account address'),
-    })
-    .describe('Issued currency amount'),
-])
-
-// MPT Amount (requires MPTokensV1 amendment)
-export const xrplMptAmountSchema = z
-  .object({
-    mpt_issuance_id: z.string().describe('Hex string identifying the MPT issuance'),
-    value: z.string().describe('Amount value as a decimal string'),
-  })
-  .describe('Multi-Purpose Token (MPT) amount')
-
-// Amount-like fields can be CurrencyAmount OR MPT amount
-export const xrplAnyAmountSchema = z.union([xrplCurrencyAmountSchema, xrplMptAmountSchema])
+// Amount-like fields: XRP in drops, a token or an MPT
+const xrplAnyAmountSchema = xrplAssetAmountSchema
 
 // Payment path step (account, currency, issuer)
 export const xrplPathStepSchema = z.object({
