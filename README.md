@@ -49,7 +49,7 @@ A client that does not refresh its tool list on `tools/list_changed` never sees 
 
 ## Workflows
 
-The server exposes each workflow as `run_<name>`.
+The server exposes each workflow as `run_<name>`. While it runs, it reports each step as an MCP progress notification (`Step 2/5: ...`) to clients that ask for progress, such as Claude Code.
 
 | Workflow           | Network         | What it does                                                                                                                                                   |
 | ------------------ | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
