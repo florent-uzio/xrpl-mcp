@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { autofill, getXrplClient, networkSchema } from '../../../helpers'
 import { encodeCurrencyCodesDeep } from '../shared/asset'
 import { asTransaction, assertSponsorable, xrplSponsoredTxnSchema } from './sponsored.types'
+import { NETWORK_READ } from '../../annotations'
 
 const DEFAULT_EXPIRY_LEDGERS = 200
 
@@ -30,6 +31,7 @@ export const prepareSponsored = async (client: Client, { txn, sponsorSignersCoun
 
 export const prepareSponsoredTool = createTool({
   id: 'prepareSponsored',
+  mcp: { annotations: NETWORK_READ },
   description: `Autofill a sponsored transaction (XLS-68) and return it unsigned, for Account and its Sponsor to sign on their own machines. Read-only: no seed, nothing is signed or submitted. Works on every network, mainnet included.
 
 On testnet/devnet with both seeds, use signAsSponsor instead.

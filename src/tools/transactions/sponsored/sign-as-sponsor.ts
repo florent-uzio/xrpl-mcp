@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { assertSeedAllowed, autofill, getXrplClient, networkSchema } from '../../../helpers'
 import { encodeCurrencyCodesDeep } from '../shared/asset'
 import { asTransaction, assertSponsorable, xrplSponsoredTxnSchema } from './sponsored.types'
+import { NETWORK_READ } from '../../annotations'
 
 type SignParams = {
   txn: z.infer<typeof xrplSponsoredTxnSchema>
@@ -30,6 +31,7 @@ export const signSponsored = async (client: Client, { txn, seed, sponsorSeed }: 
 
 export const signAsSponsorTool = createTool({
   id: 'signAsSponsor',
+  mcp: { annotations: NETWORK_READ },
   description: `Sign a sponsored transaction (XLS-68) as both the account and its sponsor (testnet/devnet only) and return the signed blob. Nothing is submitted.
 
 A Sponsor pays the transaction fee (SponsorFlags 1), the reserve of what the transaction creates (2), or both (3), instead of Account. Account signs normally and the Sponsor adds a SponsorSignature made with a dedicated signing prefix. The submit* tools cannot make the second one, so use this tool, then pass tx_blob to submitSignedBlob.

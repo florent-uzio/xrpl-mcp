@@ -2,9 +2,11 @@ import { createTool } from '@mastra/core/tools'
 import { dropsToXrp, xrpToDrops } from 'xrpl'
 import { z } from 'zod'
 import { xrplDecimalValueSchema } from '../../helpers'
+import { LOCAL_READ } from '../annotations'
 
 export const xrpToDropsTool = createTool({
   id: 'xrpToDrops',
+  mcp: { annotations: LOCAL_READ },
   description: 'Convert an XRP amount to drops',
   inputSchema: z.object({
     amount: xrplDecimalValueSchema.describe('Amount in XRP, e.g. "1.5"'),
@@ -18,6 +20,7 @@ export const xrpToDropsTool = createTool({
 
 export const dropsToXrpTool = createTool({
   id: 'dropsToXrp',
+  mcp: { annotations: LOCAL_READ },
   description: 'Convert a drops amount to XRP',
   inputSchema: z.object({
     amount: z.string().regex(/^\d+$/, 'Drops must be an integer string').describe('Amount in drops, e.g. "1500000"'),

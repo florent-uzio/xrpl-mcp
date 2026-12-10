@@ -2,6 +2,7 @@ import { createTool } from '@mastra/core/tools'
 import { ECDSA, Wallet } from 'xrpl'
 import { z } from 'zod'
 import { assertSeedAllowed, getXrplClient, networkSchema, xrplAddressSchema } from '../../helpers'
+import { LOCAL_READ, TESTNET_FUNDING } from '../annotations'
 
 const walletOutputSchema = z.object({
   address: xrplAddressSchema.describe('Classic address, safe to share'),
@@ -19,6 +20,7 @@ const toWalletOutput = (wallet: Wallet) => ({
 
 export const createWalletTool = createTool({
   id: 'createWallet',
+  mcp: { annotations: LOCAL_READ },
   description: `Generate a new XRPL wallet (address, seed, keys) locally. No network call and the wallet is not funded or activated on-ledger.
 
 Input:
@@ -41,6 +43,7 @@ Treat the seed as a secret. Only the address is safe to share.`,
 
 export const fundWalletWithFaucetTool = createTool({
   id: 'fundWalletWithFaucet',
+  mcp: { annotations: TESTNET_FUNDING },
   description: `Fund a wallet with test XRP from a faucet. Testnet/devnet only, never mainnet. If no network is given, use a testnet websocket URL.
 
 Input:

@@ -3,6 +3,7 @@ import { Client, deriveConfidentialKeypair, fetchMPToken, fetchMPTokenIssuance, 
 import { z } from 'zod'
 import { getXrplClient, networkSchema, xrplAddressSchema } from '../../helpers'
 import { assertKeyMatches } from './shared'
+import { NETWORK_READ } from '../annotations'
 
 const roleSchema = z.enum(['holder', 'issuer', 'auditor'])
 type Role = z.infer<typeof roleSchema>
@@ -63,6 +64,7 @@ export const decryptConfidentialBalance = async (client: Client, params: Decrypt
 
 export const decryptConfidentialBalanceTool = createTool({
   id: 'decryptConfidentialBalance',
+  mcp: { annotations: NETWORK_READ },
   description: `Decrypt a holder's confidential MPT balance (ConfidentialTransfer). Read-only, nothing is submitted. Works for the holder, the issuer, or an auditor whose ElGamal key is registered on the issuance.
 
 Input:
