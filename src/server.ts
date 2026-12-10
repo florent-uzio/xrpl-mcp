@@ -3,6 +3,7 @@ import { MCPServer } from '@mastra/mcp'
 import packageJson from '../package.json'
 import { workflows } from './catalog'
 import { INSTRUCTIONS } from './tools/instructions'
+import { workflowTools } from './workflow-tools'
 import { coreTools, createEnableToolsetsTool, type ToolsetName, toolsOf } from './toolsets'
 
 type Options = {
@@ -22,8 +23,9 @@ export const createXrplMcpServer = ({ toolsets = [] }: Options = {}) => {
       ...coreTools,
       ...toolsOf(toolsets),
       enableToolsets: createEnableToolsetsTool(() => server, enabled),
+      // Not the `workflows` option: these run_<key> tools report progress (src/workflow-tools.ts)
+      ...workflowTools(workflows),
     } as ToolsInput,
-    workflows,
   })
   return server
 }
